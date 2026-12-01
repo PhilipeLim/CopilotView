@@ -1,11 +1,11 @@
 <style>
   body { margin: 0; display: grid; place-items: stretch; font-family: system-ui, sans-serif; color: #e8edf5; }
   .card { display: flex; flex-direction: column; justify-content: center; gap: 2.2vh; padding: 5vh 5vw; height: 100vh; box-sizing: border-box; border-left: 1.4vh solid var(--c, #2dd4bf); background: linear-gradient(120deg, color-mix(in srgb, var(--c, #2dd4bf) 16%, transparent), transparent 70%); }
-  .tag { font-size: 6vh; letter-spacing: .18em; text-transform: uppercase; color: var(--c, #2dd4bf); font-weight: 700; }
-  .big { font-size: 15vh; font-weight: 800; line-height: 1.02; }
-  .proj { font-size: 8vh; color: #c5cedb; }
-  .name { font-size: 5.4vh; color: #8a94a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .meta { display: flex; gap: 4vw; font-size: 6vh; color: #aab4c3; }
+  .tag { font-size: min(6vh, 3.4vw); letter-spacing: .18em; text-transform: uppercase; color: var(--c, #2dd4bf); font-weight: 700; }
+  .big { font-size: min(15vh, 8vw); font-weight: 800; line-height: 1.02; }
+  .proj { font-size: min(8vh, 5vw); color: #c5cedb; }
+  .name { font-size: min(5.4vh, 3.2vw); color: #8a94a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { display: flex; gap: 4vw; font-size: min(6vh, 3.6vw); color: #aab4c3; }
   .meta b { color: #fff; font-weight: 700; }
   .pulse { animation: p 1.4s ease-in-out infinite; } @keyframes p { 50% { opacity: .45 } }
 </style>

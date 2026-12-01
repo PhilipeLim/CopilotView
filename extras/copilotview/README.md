@@ -86,3 +86,11 @@ Every shortcut page (AutoCAD, Fusion and the original *Shortcuts* page) has the 
 (x 9, width 3, three widgets 3 x 2 high): *Volume* (bar, mute, − / +), *Microphone* (mute / volume of the PC
 microphone) and *Lock and displays* (lock the PC, turn the displays off). Power controls (shut down / restart) stay off
 unless Settings › Control Deck › power is turned on.
+
+### Layout of the shortcut pages (tablet, 12 x 6 grid)
+
+The *App console* widget fills as many 84 px columns as fit its width, so it is 5 columns wide (6 keys per row,
+2 rows for 12 keys). AutoCAD and Fusion: console x 0 w 5; *Claude status* card x 5 y 0 w 4 h 3; *AI sessions* x 5 y 3
+w 4 h 3; the Windows strip x 9 w 3. The original *Shortcuts* page: the four media keys in a row (x 0 y 0 w 9 h 2,
+4 columns) and the music card below (y 2 h 4), plus the same strip. The Claude card's fonts scale with its width
+(`min(15vh, 8vw)`), so it also fits the narrow slot.
