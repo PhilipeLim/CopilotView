@@ -1,0 +1,41 @@
+<style>
+  body { margin: 0; display: grid; place-items: stretch; font-family: system-ui, sans-serif; color: #e8edf5; }
+  .card { display: flex; flex-direction: column; justify-content: center; gap: 2.2vh; padding: 5vh 5vw; height: 100vh; box-sizing: border-box; border-left: 1.4vh solid var(--c, #2dd4bf); background: linear-gradient(120deg, color-mix(in srgb, var(--c, #2dd4bf) 16%, transparent), transparent 70%); }
+  .tag { font-size: 6vh; letter-spacing: .18em; text-transform: uppercase; color: var(--c, #2dd4bf); font-weight: 700; }
+  .big { font-size: 15vh; font-weight: 800; line-height: 1.02; }
+  .proj { font-size: 8vh; color: #c5cedb; }
+  .name { font-size: 5.4vh; color: #8a94a3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { display: flex; gap: 4vw; font-size: 6vh; color: #aab4c3; }
+  .meta b { color: #fff; font-weight: 700; }
+  .pulse { animation: p 1.4s ease-in-out infinite; } @keyframes p { 50% { opacity: .45 } }
+</style>
+<div class="card" id="card"><div class="tag" id="tag">Claude</div><div class="big" id="big">–</div><div class="proj" id="proj"></div><div class="name" id="name"></div><div class="meta" id="meta"></div></div>
+<script>
+  const COL = { waiting: '#fbbf24', busy: '#60a5fa', idle: '#34d399' };
+  let sessions = [], last = null;
+  const ago = (ms) => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h'; };
+  function pick() {
+    const claude = sessions.filter((s) => s.tool === 'claude');
+    const list = claude.length ? claude : sessions;
+    return list.find((s) => s.status === 'waiting') || list.find((s) => s.status === 'busy') || list[0] || null;
+  }
+  function draw() {
+    const s = pick();
+    const card = document.getElementById('card');
+    if (!s) { tag.textContent = 'Claude'; big.textContent = 'Sem sessão ativa'; proj.textContent = ''; name.textContent = ''; meta.innerHTML = ''; card.style.setProperty('--c', '#64748b'); return; }
+    if (s.status === 'busy') last = { id: s.id, busy: true };
+    else if (last && last.id === s.id && last.busy) { last = { id: s.id, doneAt: Date.now() }; }
+    const c = COL[s.status] || '#64748b';
+    card.style.setProperty('--c', c);
+    tag.textContent = s.tool === 'claude' ? 'Claude Code' : s.tool;
+    big.className = 'big' + (s.status === 'busy' ? ' pulse' : '');
+    big.textContent = s.status === 'waiting' ? 'Precisa de você' : s.status === 'busy' ? 'Trabalhando…' : 'Tarefa concluída';
+    proj.textContent = s.project || '';
+    name.textContent = s.waitingFor || s.name || '';
+    const since = s.since || (last && last.doneAt);
+    meta.innerHTML = (since ? '<span>' + (s.status === 'busy' ? 'há ' : 'parou há ') + '<b>' + ago(since) + '</b></span>' : '')
+      + (sessions.length > 1 ? '<span><b>' + sessions.length + '</b> sessões</span>' : '');
+  }
+  phonebox.on('work', (w) => { sessions = (w && w.sessions) || []; draw(); });
+  setInterval(draw, 1000);
+</script>
