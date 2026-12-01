@@ -142,6 +142,61 @@ public sealed class AuditRegressionTests : IDisposable
         Assert.DoesNotContain("focus", engine.Active());
     }
 
+    private static AgentSession Session(string status, string project = "CopilotView") =>
+        new("claude:1", "claude", project, project, status, null, 0, 0);
+
+    [Fact]
+    public void AFinishedTaskShowsThePageUntilTheAppComesToTheFront()
+    {
+        var (engine, push, write) = Rules();
+        write("""{"id":"done","name":"Done","when":"session-finished","notInFront":"claude","then":"goto","page":"work","whileActive":true}""");
+        var status = "idle";
+        var front = "Safari";
+        engine.SessionsProbe = () => [Session(status)];
+        engine.FrontProbe = () => front;
+
+        engine.Evaluate(); // idle from the start: nothing finished yet
+        Assert.DoesNotContain("done", engine.Active());
+
+        status = "busy"; engine.Evaluate();
+        Assert.DoesNotContain("done", engine.Active()); // working, not finished
+
+        status = "idle"; engine.Evaluate(); // busy -> idle while the app is not in front
+        Assert.Contains("done", engine.Active());
+        Assert.Contains(push.Since(0), e => e.Kind == "goto");
+
+        front = "claude"; engine.Evaluate(); // looking at it: seen, so the rule lets go (after the rest time)
+        Thread.Sleep(RuleEngine.ReleaseSec * 1000 + 300);
+        engine.Evaluate();
+        Assert.DoesNotContain("done", engine.Active());
+        Assert.Contains(push.Since(0), e => e.Kind == "back");
+
+        front = "Safari"; engine.Evaluate(); // leaving again does not bring the old task back
+        Assert.DoesNotContain("done", engine.Active());
+    }
+
+    [Fact]
+    public void AFinishedTaskWithTheAppAlreadyInFrontNeverShowsAndAnotherProjectIsFiltered()
+    {
+        var (engine, _, write) = Rules();
+        write("""{"id":"done","name":"Done","when":"session-finished","match":"CopilotView","notInFront":"claude","then":"goto","page":"work","whileActive":true}""");
+        var status = "busy";
+        var project = "CopilotView";
+        var front = "claude";
+        engine.SessionsProbe = () => [Session(status, project)];
+        engine.FrontProbe = () => front;
+        engine.Evaluate();
+        status = "idle"; engine.Evaluate();
+        Assert.DoesNotContain("done", engine.Active()); // the app is in front the whole time
+
+        front = "Safari"; engine.Evaluate();
+        Assert.DoesNotContain("done", engine.Active()); // it was seen, so it stays quiet
+
+        project = "OtherProject"; status = "busy"; engine.Evaluate();
+        status = "idle"; engine.Evaluate();
+        Assert.DoesNotContain("done", engine.Active()); // the match asks for CopilotView only
+    }
+
     [Fact]
     public void AWindowTitleRuleFollowsTheForegroundWindowTitle()
     {

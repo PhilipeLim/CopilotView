@@ -66,8 +66,38 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
         }
     }
 
+    // session-finished: a session that went from busy to idle and that nobody has looked at yet. It stays until the
+    // session works again, the session ends, or a rule's "not in front" app comes to the front (that is the look).
+    private readonly Dictionary<string, string> _lastStatus = [];
+    private readonly Dictionary<string, AgentSession> _finished = [];
+
+    /// <summary>For tests: fake sessions instead of the session monitor.</summary>
+    internal Func<IReadOnlyList<AgentSession>>? SessionsProbe;
+
+    private void TrackFinished()
+    {
+        var now = SessionsProbe is not null ? SessionsProbe() : sessions.Snapshot();
+        var seen = new HashSet<string>();
+        foreach (var s in now)
+        {
+            seen.Add(s.Id);
+            _lastStatus.TryGetValue(s.Id, out var before);
+            if (s.Status == "busy") _finished.Remove(s.Id);
+            else if (before == "busy" && s.Status is "idle" or "completed") _finished[s.Id] = s;
+            _lastStatus[s.Id] = s.Status;
+        }
+        foreach (var id in _lastStatus.Keys.Where(id => !seen.Contains(id)).ToList()) { _lastStatus.Remove(id); _finished.Remove(id); }
+    }
+
+    private bool FrontMatches(string[] names)
+    {
+        var front = FrontApp();
+        return front is not null && names.Any(n => front.Contains(n, StringComparison.OrdinalIgnoreCase));
+    }
+
     internal void Evaluate() // internal: the tests drive it directly
     {
+        TrackFinished();
         var rules = config.Get().Rules.Where(r => r.Enabled).ToList();
         var keys = rules.ToDictionary(r => JsonSerializer.Serialize(r), r => r);
         var paused = PausedUntil() is not null;
@@ -221,8 +251,22 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
     {
         var match = r.Match?.Trim() ?? "";
         var names = match.Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        // "not in front": the rule holds only while none of these apps is in front (the second screen is for when
+        // the first one is not looking at it). Coming to the front also counts as having seen a finished task.
+        var away = (r.NotInFront ?? "").Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (away.Length > 0 && FrontMatches(away))
+        {
+            if (r.When == "session-finished")
+                foreach (var id in _finished.Where(kv => SessionMatches(kv.Value, names)).Select(kv => kv.Key).ToList()) _finished.Remove(id);
+            return (false, "");
+        }
         switch (r.When)
         {
+            case "session-finished":
+            {
+                var s = _finished.Values.FirstOrDefault(s => SessionMatches(s, names));
+                return s is null ? (false, "") : (true, $"{s.Project}: task finished");
+            }
             case "session-waiting":
             case "session-busy":
             {
@@ -357,6 +401,9 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
         }
         return (false, "");
     }
+
+    private static bool SessionMatches(AgentSession s, string[] names) =>
+        names.Length == 0 || names.Any(n => s.Project.Contains(n, StringComparison.OrdinalIgnoreCase) || s.Tool.Equals(n, StringComparison.OrdinalIgnoreCase));
 
     private static string Text(JsonElement d) => d.ValueKind == JsonValueKind.String ? d.GetString()! : d.ToString();
 
