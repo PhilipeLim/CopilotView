@@ -1235,7 +1235,13 @@ public sealed partial class ConfigStore(string path)
             p.Id = unique;
             p.Keys = (p.Keys ?? []).Where(k => k is not null && !string.IsNullOrWhiteSpace(k.Keys)).Take(100).ToList();
             // a key without a label shows its keys on the phone ("ctrl+z")
-            foreach (var k in p.Keys) { k.Keys = k.Keys.Trim(); k.Label = Cap(k.Label?.Trim() is { Length: > 0 } l ? l : k.Keys, 24); }
+            foreach (var k in p.Keys)
+            {
+                k.Keys = k.Keys.Trim();
+                k.Label = Cap(k.Label?.Trim() is { Length: > 0 } l ? l : k.Keys, 24);
+                // a short symbol (an emoji is a few UTF-16 units); longer text is cut, empty means no icon
+                k.Icon = string.IsNullOrWhiteSpace(k.Icon) ? null : Cap(k.Icon.Trim(), 8);
+            }
             p.DialLeft = string.IsNullOrWhiteSpace(p.DialLeft) ? null : p.DialLeft.Trim();
             p.DialRight = string.IsNullOrWhiteSpace(p.DialRight) ? null : p.DialRight.Trim();
             p.DialPress = string.IsNullOrWhiteSpace(p.DialPress) ? null : p.DialPress.Trim();

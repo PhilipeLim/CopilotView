@@ -3333,12 +3333,21 @@ $('obsTest').onclick = async () => {
   } catch (_) { $('obsState').textContent = 'Could not check'; }
 };
 // ---------------------------------------------------------------- app console
-const consoleKeysText = (p) => (p.keys || []).map((k) => (k.label && k.label !== k.keys ? `${k.label} = ${k.keys}` : k.keys)).join('\n');
+// One key per line: "Label = keys", or "icon | Label = keys" to put a symbol (an emoji) above the label.
+const consoleKeysText = (p) => (p.keys || []).map((k) => {
+  const named = k.label && k.label !== k.keys ? `${k.label} = ${k.keys}` : k.keys;
+  return k.icon ? `${k.icon} | ${named}` : named;
+}).join('\n');
 const consoleKeysParse = (text) => text.split('\n').map((line) => line.trim()).filter(Boolean).map((line) => {
   const at = line.lastIndexOf('=');
   // "minus" and "equals" name those keys, so "=" separates the label; nothing after it ("ctrl+=") is kept as keys,
   // so saving says what is wrong instead of dropping the line. More than 12 keys is refused on save too.
-  return at > 0 && line.slice(at + 1).trim() ? { label: line.slice(0, at).trim(), keys: line.slice(at + 1).trim() } : { label: '', keys: line };
+  const named = at > 0 && line.slice(at + 1).trim();
+  let label = named ? line.slice(0, at).trim() : '';
+  let icon = null;
+  const bar = label.indexOf('|'); // the "|" is only looked for in the label part, never in the keys
+  if (named && bar >= 0) { icon = label.slice(0, bar).trim() || null; label = label.slice(bar + 1).trim(); }
+  return named ? { label, keys: line.slice(at + 1).trim(), icon } : { label: '', keys: line };
 });
 function renderConsole() {
   cfg.console ??= { profiles: [] };
@@ -3348,7 +3357,7 @@ function renderConsole() {
   $('consoleList').replaceChildren(...cfg.console.profiles.map((p, i) => h('div', { class: 'console-row' },
     h('input', { type: 'text', value: p.label || '', maxlength: '40', placeholder: 'Name, e.g. Photoshop', oninput: (e) => { p.label = e.target.value; changed(); } }),
     h('input', { type: 'text', value: p.apps || '', placeholder: 'Apps, e.g. photoshop, gimp-2.10', spellcheck: 'false', oninput: (e) => { p.apps = e.target.value; changed(); } }),
-    h('textarea', { rows: '4', spellcheck: 'false', placeholder: 'Undo = ctrl+z\nRedo = ctrl+shift+z\nBrush = b',
+    h('textarea', { rows: '4', spellcheck: 'false', placeholder: 'Undo = ctrl+z\nRedo = ctrl+shift+z\n🖌️ | Brush = b',
       oninput: (e) => { p.keys = consoleKeysParse(e.target.value); changed(); } }, consoleKeysText(p)),
     h('div', { class: 'console-dial' },
       field(p, 'dialLeft', tc('Dial left, e.g. [')), field(p, 'dialRight', tc('Dial right, e.g. ]')), field(p, 'dialPress', tc('Dial press, e.g. ctrl+0'))),

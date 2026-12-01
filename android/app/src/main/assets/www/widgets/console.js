@@ -49,7 +49,9 @@ W['app-console'] = {
       const usable = !!(profile && state.control && o.control === true);
       title.textContent = profile ? profile.label : '';
       keys.replaceChildren(...(profile ? profile.keys : []).map((label, i) => {
-        const b = h('button', 'ac-key', label);
+        // an icon (an emoji the profile gives) stands above the label; without one the key is text only, as before
+        const icon = profile.icons && profile.icons[i];
+        const b = icon ? h('button', 'ac-key ac-has-icon', h('span', 'ac-ico', icon), h('span', 'ac-lbl', label)) : h('button', 'ac-key', label);
         b.disabled = !usable;
         b.onclick = () => { haptic(); post(`/console/${encodeURIComponent(profile.id)}/k${i}?${wq}`).catch(fail); };
         return b;

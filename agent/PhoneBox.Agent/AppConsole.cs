@@ -41,6 +41,8 @@ public sealed class ConsoleProfile
 public sealed class ConsoleKey
 {
     public string Label { get; set; } = "";
+    /// <summary>A short symbol (an emoji) shown above the label on the key; null = a text-only key.</summary>
+    public string? Icon { get; set; }
     public string Keys { get; set; } = "";
 }
 
@@ -91,6 +93,7 @@ public sealed class AppConsole(ConfigStore config, ILogger<AppConsole> log)
                 profile.Id,
                 profile.Label,
                 keys = profile.Keys.Select(k => k.Label),
+                icons = profile.Keys.Select(k => k.Icon),
                 dial = new { left = profile.DialLeft is not null, right = profile.DialRight is not null, press = profile.DialPress is not null },
             },
         });

@@ -18,7 +18,7 @@ public sealed class AppConsoleTests : IDisposable
 
     public void Dispose() { try { File.Delete(_path); File.Delete(_path + ".bak"); } catch { } }
 
-    private AppConsole Make(bool control = true, bool pageEnabled = true)
+    private AppConsole Make(bool control = true, bool pageEnabled = true, string? profiles = null)
     {
         File.WriteAllText(_path, $$"""
             { "pages": [ { "id": "p", "title": "P", "enabled": {{(pageEnabled ? "true" : "false")}},
@@ -28,7 +28,7 @@ public sealed class AppConsoleTests : IDisposable
                   { "id": "s", "type": "stack", "x": 6, "y": 0, "w": 6, "h": 4, "options": { "widgets": [
                     { "id": "on", "type": "app-console", "options": { "control": true } },
                     { "id": "off", "type": "app-console", "enabled": false, "options": { "control": true } } ] } } ] } ],
-              "console": { "profiles": {{Profiles}} } }
+              "console": { "profiles": {{profiles ?? Profiles}} } }
             """);
         return new AppConsole(new ConfigStore(_path), NullLogger<AppConsole>.Instance)
         {
@@ -283,6 +283,37 @@ public sealed class AppConsoleTests : IDisposable
         Assert.Equal(["edit-pro", "edit-pro-2"], saved.Select(p => p.Id));
         Assert.Equal("f5", saved[0].Keys[0].Label); // an empty label shows the keys
         Assert.Null(saved[0].DialLeft);
+    }
+
+    [Fact]
+    public void AKeyIconIsTrimmedCutShortAndSentToThePhoneBesideTheLabel()
+    {
+        File.WriteAllText(_path, "{}");
+        var store = new ConfigStore(_path);
+        Assert.Null(store.Save("""
+            { "console": { "profiles": [{ "label": "CAD", "apps": "cad", "keys": [
+              { "label": "Line", "keys": "l,enter", "icon": " 📏 " },
+              { "label": "Plain", "keys": "f5", "icon": "  " },
+              { "label": "Long", "keys": "f6", "icon": "this is far too long" }] }] } }
+            """));
+        var keys = store.Get().Console.Profiles[0].Keys;
+        Assert.Equal("📏", keys[0].Icon);   // trimmed
+        Assert.Null(keys[1].Icon);          // blank means no icon
+        Assert.Equal(8, keys[2].Icon!.Length); // cut short, not refused
+        Assert.Equal(["Line", "Plain", "Long"], keys.Select(k => k.Label));
+
+        // what the phone gets: the labels, and the icons beside them (null where a key has none), still no key combos
+        const string withIcons = """
+            [{ "id": "cad", "label": "CAD", "apps": "photoshop",
+               "keys": [{ "label": "Line", "keys": "l,enter", "icon": "📏" }, { "label": "Plain", "keys": "f5" }] }]
+            """;
+        var body = Json(Make(profiles: withIcons).State(null, "p/c").Body);
+        var profile = body.GetProperty("profile");
+        Assert.Equal(["Line", "Plain"], profile.GetProperty("keys").EnumerateArray().Select(e => e.GetString()));
+        var icons = profile.GetProperty("icons").EnumerateArray().ToList();
+        Assert.Equal("📏", icons[0].GetString());
+        Assert.Equal(JsonValueKind.Null, icons[1].ValueKind);
+        Assert.DoesNotContain("l,enter", body.GetRawText());
     }
 
     [Fact]

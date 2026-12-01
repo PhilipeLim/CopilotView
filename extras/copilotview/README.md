@@ -94,3 +94,11 @@ The *App console* widget fills as many 84 px columns as fit its width, so it is 
 w 4 h 3; the Windows strip x 9 w 3. The original *Shortcuts* page: the four media keys in a row (x 0 y 0 w 9 h 2,
 4 columns) and the music card below (y 2 h 4), plus the same strip. The Claude card's fonts scale with its width
 (`min(15vh, 8vw)`), so it also fits the narrow slot.
+
+### Icons on the console keys
+
+Each *App console* key can have an `icon` (a short symbol, normally an emoji) that is drawn above the label; the label
+may take two lines. In Settings › General › App console write the key as `icon | Label = keys`, for example
+`📏 | Linha = l,enter`; without the `icon |` part the key is text only, as before. The AutoCAD and Fusion profiles use
+`📏 Linha`, `⭕ Círculo`, `✂️ Recortar`, `🧱 Extrudar`, `↩️ Desfazer`, `❌ Cancelar`, and so on. This needs the app built
+from this fork (the key is drawn by the panel inside the APK); an older panel shows the label only.
