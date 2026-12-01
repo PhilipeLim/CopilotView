@@ -250,6 +250,14 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
                 var hit = front is not null && names.Any(n => front.Contains(n, StringComparison.OrdinalIgnoreCase));
                 return hit ? (true, front!) : (false, "");
             }
+            case "window-title":
+            {
+                // the title of the window in front ("README.md - Visual Studio Code", "Inbox - Gmail - Google Chrome"):
+                // tells apart what one app is showing, which the process name cannot
+                var title = FrontTitle();
+                var hit = !string.IsNullOrWhiteSpace(title) && names.Any(n => title.Contains(n, StringComparison.OrdinalIgnoreCase));
+                return hit ? (true, title!.Length > 80 ? title[..80] : title) : (false, "");
+            }
             case "mic-in-use":
             case "camera-in-use":
             {
@@ -453,7 +461,36 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
         return _front;
     }
 
+    /// <summary>For tests: a fake window-title reader instead of the OS probe.</summary>
+    internal Func<string?>? TitleProbe;
+
+    private string? _title;
+    private long _titleAt;
+
+    /// <summary>The title of the foreground window, or null when it cannot be told (only Windows reads it for now).</summary>
+    private string? FrontTitle()
+    {
+        if (TitleProbe is not null) return TitleProbe();
+        if (_titleAt != 0 && Environment.TickCount64 - _titleAt < 1000) return _title;
+        _title = FrontTitleOs();
+        _titleAt = Environment.TickCount64;
+        return _title;
+    }
+
 #if WINDOWS
+    private static string? FrontTitleOs()
+    {
+        var hwnd = GetForegroundWindow();
+        if (hwnd == 0) return null;
+        var len = GetWindowTextLength(hwnd);
+        if (len <= 0) return null;
+        var text = new System.Text.StringBuilder(len + 1);
+        return GetWindowText(hwnd, text, text.Capacity) > 0 ? text.ToString() : null;
+    }
+
+    [DllImport("user32.dll")] private static extern int GetWindowTextLength(nint hwnd);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(nint hwnd, System.Text.StringBuilder text, int maxCount);
+
     private static string? FrontAppOs()
     {
         var hwnd = GetForegroundWindow();
@@ -464,6 +501,9 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(nint hwnd, out uint processId);
 #else
+    // macOS and Linux: no window-title probe yet, so a window-title rule stays off there
+    private static string? FrontTitleOs() => null;
+
     /// <summary>KDE Plasma under Wayland: KWin reports the window in front. Made on an ask; while this isn't (yet) such a
     /// session it is looked for again every 30 s, since an agent started at login can see the session only later.</summary>
     private KWinFrontWindow? _kwin;

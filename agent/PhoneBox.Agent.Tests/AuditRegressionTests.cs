@@ -142,6 +142,26 @@ public sealed class AuditRegressionTests : IDisposable
         Assert.DoesNotContain("focus", engine.Active());
     }
 
+    [Fact]
+    public void AWindowTitleRuleFollowsTheForegroundWindowTitle()
+    {
+        var (engine, push, write) = Rules();
+        write("""{"id":"yt","name":"Video","when":"window-title","match":"YouTube|Netflix","then":"goto","page":"work","whileActive":true}""");
+        engine.TitleProbe = () => "Inbox - Gmail - Google Chrome";
+        engine.Evaluate();
+        Assert.DoesNotContain(push.Since(0), e => e.Kind == "goto");
+        Assert.DoesNotContain("yt", engine.Active());
+        engine.TitleProbe = () => "Lo-fi mix - youtube - Google Chrome"; // case-insensitive
+        engine.Evaluate();
+        Assert.Contains(push.Since(0), e => e.Kind == "goto");
+        Assert.Contains("yt", engine.Active());
+        engine.TitleProbe = () => null; // no title (or no probe on this OS): the rule ends
+        engine.Evaluate();
+        Thread.Sleep(RuleEngine.ReleaseSec * 1000 + 300);
+        engine.Evaluate();
+        Assert.DoesNotContain("yt", engine.Active());
+    }
+
     [Theory]
     [InlineData("on", true)]
     [InlineData("off", false)]
