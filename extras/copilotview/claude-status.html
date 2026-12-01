@@ -12,6 +12,7 @@
 <div class="card" id="card"><div class="tag" id="tag">Claude</div><div class="big" id="big">–</div><div class="proj" id="proj"></div><div class="name" id="name"></div><div class="meta" id="meta"></div></div>
 <script>
   const COL = { waiting: '#fbbf24', busy: '#60a5fa', idle: '#34d399' };
+  const $ = (id) => document.getElementById(id); // name, status... are also window properties: look the elements up
   let sessions = [], last = null;
   const ago = (ms) => { const s = Math.max(0, Math.round((Date.now() - ms) / 1000)); return s < 60 ? s + ' s' : s < 3600 ? Math.round(s / 60) + ' min' : Math.round(s / 3600) + ' h'; };
   function pick() {
@@ -21,8 +22,8 @@
   }
   function draw() {
     const s = pick();
-    const card = document.getElementById('card');
-    if (!s) { tag.textContent = 'Claude'; big.textContent = 'Sem sessão ativa'; proj.textContent = ''; name.textContent = ''; meta.innerHTML = ''; card.style.setProperty('--c', '#64748b'); return; }
+    const card = $('card'), tag = $('tag'), big = $('big'), proj = $('proj'), nm = $('name'), meta = $('meta');
+    if (!s) { tag.textContent = 'Claude'; big.textContent = 'Sem sessão ativa'; proj.textContent = ''; nm.textContent = ''; meta.innerHTML = ''; card.style.setProperty('--c', '#64748b'); return; }
     if (s.status === 'busy') last = { id: s.id, busy: true };
     else if (last && last.id === s.id && last.busy) { last = { id: s.id, doneAt: Date.now() }; }
     const c = COL[s.status] || '#64748b';
@@ -31,7 +32,7 @@
     big.className = 'big' + (s.status === 'busy' ? ' pulse' : '');
     big.textContent = s.status === 'waiting' ? 'Precisa de você' : s.status === 'busy' ? 'Trabalhando…' : 'Tarefa concluída';
     proj.textContent = s.project || '';
-    name.textContent = s.waitingFor || s.name || '';
+    nm.textContent = s.waitingFor || s.name || '';
     const since = s.since || (last && last.doneAt);
     meta.innerHTML = (since ? '<span>' + (s.status === 'busy' ? 'há ' : 'parou há ') + '<b>' + ago(since) + '</b></span>' : '')
       + (sessions.length > 1 ? '<span><b>' + sessions.length + '</b> sessões</span>' : '');

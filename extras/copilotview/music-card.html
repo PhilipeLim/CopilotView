@@ -26,21 +26,22 @@
 <script>
   // The app's own icon, as a data: address (from the Spotify package's Assets\Square150x150Logo.scale-400.png on this PC).
   // Left empty here: the logo is not redistributed; empty falls back to the green button with a note.
+  const $ = (id) => document.getElementById(id); // ids like open / name are also window properties, so look them up
   const ICON = '';
-  if (ICON) open.innerHTML = '<img alt="Spotify" src="' + ICON + '">';
-  open.onclick = () => phonebox.run('spotify-open');
-  prev.onclick = () => phonebox.run('media-prev');
-  next.onclick = () => phonebox.run('media-next');
-  pp.onclick = () => phonebox.run('media-playpause');
+  if (ICON) $('open').innerHTML = '<img alt="Spotify" src="' + ICON + '">';
+  $('open').onclick = () => phonebox.run('spotify-open');
+  $('prev').onclick = () => phonebox.run('media-prev');
+  $('next').onclick = () => phonebox.run('media-next');
+  $('pp').onclick = () => phonebox.run('media-playpause');
   phonebox.on('state', (s) => {
     const m = s && s.media;
     const on = !!(m && (m.title || m.app));
-    idle.hidden = on; play.hidden = !on;
+    $('idle').hidden = on; $('play').hidden = !on;
     if (!on) return;
-    app.textContent = m.app || 'Música';
-    title.textContent = m.title || '';
-    artist.textContent = m.artist || '';
-    album.textContent = m.album || '';
-    pp.innerHTML = m.playing ? '&#9208;' : '&#9654;';
+    $('app').textContent = m.app || 'Música';
+    $('title').textContent = m.title || '';
+    $('artist').textContent = m.artist || '';
+    $('album').textContent = m.album || '';
+    $('pp').innerHTML = m.playing ? '&#9208;' : '&#9654;';
   });
 </script>
