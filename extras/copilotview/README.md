@@ -42,3 +42,27 @@ Spotify; with music playing it shows the track and prev / play-pause / next. It 
 | `media-prev` | `builtin:keys` | `prevtrack` |
 | `media-playpause` | `builtin:keys` | `playpause` |
 | `media-next` | `builtin:keys` | `nexttrack` |
+
+## AutoCAD page (App console)
+
+A page with one *App console* widget (12 x 6, "Send keys to the computer" on, dial off) and a profile for the process
+names `acadlt, acad` (AutoCAD LT / AutoCAD). The keys type the usual command aliases and press Enter, and the agent
+checks that AutoCAD is still the focused window before every press, so nothing lands in another app. Profile
+(Settings › General › App console):
+
+| Key | Keys sent | Key | Keys sent |
+|---|---|---|---|
+| Linha | `l,enter` | Offset | `o,enter` |
+| Polilinha | `p,l,enter` | Zoom extensão | `z,enter,e,enter` |
+| Círculo | `c,enter` | Desfazer | `ctrl+z` |
+| Mover | `m,enter` | Cancelar | `esc` |
+| Copiar | `c,o,enter` | Recortar | `t,r,enter` |
+| Girar | `r,o,enter` | Estender | `e,x,enter` |
+
+The aliases are AutoCAD's defaults; edit them to match your `acad.pgp`. Rule (normal priority 5, so the Claude page,
+priority 8, still takes over when a task finishes):
+
+```json
+{ "id": "autocad-em-foco", "name": "AutoCAD em foco", "when": "app-in-front", "match": "acadlt|acad",
+  "then": "goto", "page": "autocad", "whileActive": true, "priority": 5, "forSec": 1, "countdownSec": 0 }
+```
