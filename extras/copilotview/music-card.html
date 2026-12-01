@@ -10,8 +10,9 @@
   .artist { font-size: 6.4vh; color: #c5cedb; }
   .album { font-size: 5vh; color: #8a94a3; }
   .ctl { display: flex; gap: 5vw; margin-top: 2vh; align-items: center; }
-  .ctl button { all: unset; cursor: pointer; display: grid; place-items: center; width: 14vh; height: 14vh; border-radius: 50%; background: #ffffff14; font-size: 7vh; }
-  .ctl button.main { background: #1db954; color: #07130b; width: 18vh; height: 18vh; font-size: 9vh; }
+  .ctl button { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 14vh; height: 14vh; border-radius: 50%; background: #ffffff14; color: #e8edf5; }
+  .ctl button svg { width: 44%; height: 44%; fill: currentColor; display: block; }
+  .ctl button.main { background: #1db954; color: #07130b; width: 20vh; height: 20vh; }
   .ctl button:active { transform: scale(.92); }
   [hidden] { display: none !important; }
 </style>
@@ -21,7 +22,7 @@
   <div class="title" id="title"></div>
   <div class="artist" id="artist"></div>
   <div class="album" id="album"></div>
-  <div class="ctl"><button id="prev">&#9198;</button><button class="main" id="pp">&#9654;</button><button id="next">&#9197;</button></div>
+  <div class="ctl"><button id="prev"></button><button class="main" id="pp"></button><button id="next"></button></div>
 </div>
 <script>
   // The app's own icon, as a data: address (from the Spotify package's Assets\Square150x150Logo.scale-400.png on this PC).
@@ -29,6 +30,9 @@
   const $ = (id) => document.getElementById(id); // ids like open / name are also window properties, so look them up
   const ICON = '';
   if (ICON) $('open').innerHTML = '<img alt="Spotify" src="' + ICON + '">';
+  const svg = (d) => '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
+  const I = { prev: svg('M6 5h2.4v14H6zM20 5v14L9.2 12z'), next: svg('M15.6 5H18v14h-2.4zM4 5l10.8 7L4 19z'), play: svg('M7.5 4.8v14.4L19.5 12z'), pause: svg('M6.5 5h4v14h-4zM13.5 5h4v14h-4z') };
+  $('prev').innerHTML = I.prev; $('next').innerHTML = I.next; $('pp').innerHTML = I.play;
   $('open').onclick = () => phonebox.run('spotify-open');
   $('prev').onclick = () => phonebox.run('media-prev');
   $('next').onclick = () => phonebox.run('media-next');
@@ -42,6 +46,6 @@
     $('title').textContent = m.title || '';
     $('artist').textContent = m.artist || '';
     $('album').textContent = m.album || '';
-    $('pp').innerHTML = m.playing ? '&#9208;' : '&#9654;';
+    $('pp').innerHTML = m.playing ? I.pause : I.play;
   });
 </script>
