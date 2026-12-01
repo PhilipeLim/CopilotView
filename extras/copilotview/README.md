@@ -66,3 +66,23 @@ priority 8, still takes over when a task finishes):
 { "id": "autocad-em-foco", "name": "AutoCAD em foco", "when": "app-in-front", "match": "acadlt|acad",
   "then": "goto", "page": "autocad", "whileActive": true, "priority": 5, "forSec": 1, "countdownSec": 0 }
 ```
+
+## Fusion page and the Windows controls column
+
+Same layout as the AutoCAD page, for the process `Fusion360` (Autodesk Fusion): an *App console* widget (9 x 6) with
+Fusion's default one-key shortcuts, plus a rule `fusion-em-foco` (`when app-in-front`, `match Fusion360`, page
+`fusion`, priority 5).
+
+| Key | Keys sent | Key | Keys sent |
+|---|---|---|---|
+| Linha | `l` | Filete | `f` |
+| Retângulo | `r` | Mover | `m` |
+| Círculo | `c` | Ajustar | `f6` |
+| Cota | `d` | Desfazer | `ctrl+z` |
+| Recortar | `t` | Cancelar | `esc` |
+| Extrudar | `e` | Press/Pull | `q` |
+
+Every shortcut page (AutoCAD, Fusion and the original *Shortcuts* page) has the same 3-column strip on the right
+(x 9, width 3, three widgets 3 x 2 high): *Volume* (bar, mute, − / +), *Microphone* (mute / volume of the PC
+microphone) and *Lock and displays* (lock the PC, turn the displays off). Power controls (shut down / restart) stay off
+unless Settings › Control Deck › power is turned on.
