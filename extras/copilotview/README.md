@@ -1,7 +1,70 @@
-# CopilotView extras
+# CopilotView
 
-Custom pages for the second screen (tablet / phone). They are plain "Custom HTML" widgets (Settings › Pages ›
-add widget › Custom HTML, paste the file) plus a few shortcuts and rules. Nothing here changes the agent.
+A fork of [PhoneBox](https://github.com/ersinkoc/phonebox) (MIT) that turns a tablet into a context-aware second screen
+for the PC: it changes page by what you are doing (the app in front, a Claude Code task that just ended, a 3D print,
+the PC being locked) and carries shortcuts for CAD, a player, system controls and a Klipper printer view.
+Work branch: `feat/window-title-rule` on `PhilipeLim/CopilotView` (`upstream` is the original project).
+
+## What this fork adds
+
+**Agent (C#, `agent/PhoneBox.Agent`)**
+
+| Change | Where | What |
+|---|---|---|
+| `window-title` rule trigger | `RuleEngine.cs` | the title of the window in front contains a term (Windows) |
+| `session-finished` rule trigger | `RuleEngine.cs` | an AI session went busy -> idle; stays until it works again or the app is looked at |
+| `notInFront` rule condition | `RuleEngine.cs`, `Config.cs` | a rule holds only while none of those apps is in front |
+| `pc-locked` rule trigger | `RuleEngine.cs` | the Windows lock screen is up (secure desktop / LockApp) |
+| `icon` on App console keys | `AppConsole.cs`, `Config.cs`, `settings.html` | an emoji above the key's label; `icon \| Label = keys` in the editor |
+| `PrinterMonitor` | `PrinterMonitor.cs` | reads a Klipper printer through Moonraker (read-only) and publishes `printer`, `printer-thumb`, `printer-event` |
+| Settings card | `settings.html` | Settings › Connections › 3D printer (Klipper) |
+
+**Panel (JS/CSS inside the APK, `android/app/src/main/assets/www`)**: the key icon drawing (`widgets/console.js`, `style.css`).
+Everything else here is configuration and Custom HTML pages (this folder), which live in the agent and reach the tablet
+without reinstalling the app.
+
+**Tests**: 4 new in `AuditRegressionTests` (window title, finished task, lock), 1 in `AppConsoleTests` (key icon) and
+`PrinterMonitorTests` (4, with a fake Moonraker). Whole suite: 4472 of 4475 pass; the 3 that fail are symlink tests of the
+WSL / Cursor hooks and fail on the untouched upstream commit too (Windows symlink permission).
+
+## Pages and rules in use
+
+| Page | Content | Rule | Priority |
+|---|---|---|---|
+| Home | clock (centered, card style), music / printer card with the album cover, 4 metric tiles | default | - |
+| Claude | status card, AI sessions, quotas, notifications | `session-finished` + `notInFront: claude` | 8 |
+| AutoCAD, Fusion | App console keys with icons, Claude card, Windows controls column | `app-in-front` `acadlt\|acad` / `Fusion360` | 5 |
+| Shortcuts | media keys, music card, Windows controls column | - | - |
+| Impressora 3D | model picture, progress, time left, temperatures | `push` `printer-event` | 7 |
+| Bloqueio | big clock over a landscape (Bing photo of the day) | `pc-locked` | 9 |
+
+`config.example.json` is a sanitized export of that setup (pages, rules, shortcuts, App console profiles, printer address);
+the `html` widgets point to the files in this folder.
+
+## Running it
+
+- **Agent**: `dotnet run --project agent/PhoneBox.Agent -f net10.0-windows10.0.19041.0 -- --config <dir>\config.json --port 18765`
+  (.NET 10 SDK). An isolated config and port keep it apart from an installed PhoneBox. Set `adbPath` / `deviceSerial` to
+  attach a tablet over USB, and turn **updates.auto off** (it swaps the phone app for the upstream release over USB).
+- **App**: `cd android && gradlew assembleDebug` with **JDK 21** and `ANDROID_HOME` (platform 35 installs by itself). Run Gradle
+  from a normal terminal: on this machine it failed with "Unable to establish loopback connection" when started by the
+  assistant's own shell. The Play Protect "sensitive data" block stops a sideloaded APK in the browser or file manager;
+  install over adb (`adb install`), which is not blocked. A debug-signed APK cannot replace the official one: uninstall first
+  (the pairing is lost). Pair over Wi-Fi with `POST /api/pair/start` and send the link with
+  `adb shell am start -a android.intent.action.VIEW -d 'phonebox://pair?<fragment of the link>'`, then confirm on the tablet.
+- **Screenshots of the tablet**: `adb exec-out screencap -p > shot.png`.
+
+## Known limits and loose ends
+
+- The weather block shows the city set in Settings › Weather (still the default, Tallinn).
+- `pc-locked` was tested by really locking the PC (fired in about 4 s, released on unlock); a UAC prompt is a secure
+  desktop too, so the rule waits 2 s.
+- The Details button of the printer card and the end-of-print notification were tried on the tablet; the end event was also
+  driven with a simulated value. A full real print end-to-end was not seen.
+- The key icons need the APK built from this fork; the official app shows labels only.
+- Not done: the conversation mirror of Claude Code (Settings › Claude Code › "Show the conversation on the phone", off on
+  purpose), a small cover on the player strip inside the printer card, the J7 Prime (its cable only charges).
+- No scheduled jobs are installed; `get-bing-wallpapers.ps1` is run by hand.
 
 ## Claude page (`claude-status.html`)
 

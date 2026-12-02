@@ -1,0 +1,757 @@
+{
+  "_note": "Sanitized export of the CopilotView test setup (pages, rules, shortcuts, App console profiles, printer address). html widgets point to files in this folder; the Spotify icon (ICON) is left empty. Not meant to be loaded blindly: merge what you need into your own config.json.",
+  "printer": {
+    "url": "http://192.168.0.51:7125"
+  },
+  "updates": {
+    "auto": false,
+    "repo": "ersinkoc/phonebox"
+  },
+  "shortcuts": [
+    {
+      "id": "spotify-open",
+      "label": "Spotify",
+      "icon": "🎵",
+      "color": "#1db954",
+      "cmd": "spotify:",
+      "toggle": false
+    },
+    {
+      "id": "media-prev",
+      "label": "Anterior",
+      "icon": "⏮",
+      "color": "#6b7280",
+      "cmd": "builtin:keys",
+      "args": "prevtrack",
+      "toggle": false
+    },
+    {
+      "id": "media-playpause",
+      "label": "Play/Pause",
+      "icon": "⏯",
+      "color": "#1db954",
+      "cmd": "builtin:keys",
+      "args": "playpause",
+      "toggle": false
+    },
+    {
+      "id": "media-next",
+      "label": "Próxima",
+      "icon": "⏭",
+      "color": "#6b7280",
+      "cmd": "builtin:keys",
+      "args": "nexttrack",
+      "toggle": false
+    }
+  ],
+  "console": {
+    "profiles": [
+      {
+        "id": "autocad",
+        "label": "AutoCAD",
+        "apps": "acadlt, acad",
+        "keys": [
+          {
+            "label": "Linha",
+            "icon": "📏",
+            "keys": "l,enter"
+          },
+          {
+            "label": "Polilinha",
+            "icon": "〰️",
+            "keys": "p,l,enter"
+          },
+          {
+            "label": "Círculo",
+            "icon": "⭕",
+            "keys": "c,enter"
+          },
+          {
+            "label": "Mover",
+            "icon": "↔️",
+            "keys": "m,enter"
+          },
+          {
+            "label": "Copiar",
+            "icon": "📋",
+            "keys": "c,o,enter"
+          },
+          {
+            "label": "Girar",
+            "icon": "🔄",
+            "keys": "r,o,enter"
+          },
+          {
+            "label": "Recortar",
+            "icon": "✂️",
+            "keys": "t,r,enter"
+          },
+          {
+            "label": "Estender",
+            "icon": "↗️",
+            "keys": "e,x,enter"
+          },
+          {
+            "label": "Offset",
+            "icon": "🔲",
+            "keys": "o,enter"
+          },
+          {
+            "label": "Zoom extensão",
+            "icon": "🔍",
+            "keys": "z,enter,e,enter"
+          },
+          {
+            "label": "Desfazer",
+            "icon": "↩️",
+            "keys": "ctrl+z"
+          },
+          {
+            "label": "Cancelar",
+            "icon": "❌",
+            "keys": "esc"
+          }
+        ]
+      },
+      {
+        "id": "fusion",
+        "label": "Fusion",
+        "apps": "Fusion360, Fusion 360",
+        "keys": [
+          {
+            "label": "Linha",
+            "icon": "📏",
+            "keys": "l"
+          },
+          {
+            "label": "Retângulo",
+            "icon": "⬜",
+            "keys": "r"
+          },
+          {
+            "label": "Círculo",
+            "icon": "⭕",
+            "keys": "c"
+          },
+          {
+            "label": "Cota",
+            "icon": "📐",
+            "keys": "d"
+          },
+          {
+            "label": "Recortar",
+            "icon": "✂️",
+            "keys": "t"
+          },
+          {
+            "label": "Extrudar",
+            "icon": "🧱",
+            "keys": "e"
+          },
+          {
+            "label": "Press/Pull",
+            "icon": "↕️",
+            "keys": "q"
+          },
+          {
+            "label": "Filete",
+            "icon": "🔘",
+            "keys": "f"
+          },
+          {
+            "label": "Mover",
+            "icon": "↔️",
+            "keys": "m"
+          },
+          {
+            "label": "Ajustar",
+            "icon": "🔍",
+            "keys": "f6"
+          },
+          {
+            "label": "Desfazer",
+            "icon": "↩️",
+            "keys": "ctrl+z"
+          },
+          {
+            "label": "Cancelar",
+            "icon": "❌",
+            "keys": "esc"
+          }
+        ]
+      }
+    ]
+  },
+  "rules": [
+    {
+      "id": "claude-terminou-pagina",
+      "name": "Claude terminou",
+      "enabled": true,
+      "when": "session-finished",
+      "then": "goto",
+      "page": "work",
+      "level": "info",
+      "whileActive": true,
+      "priority": 8,
+      "forSec": 3,
+      "cooldownMin": 0,
+      "notInFront": "claude",
+      "countdownSec": 0
+    },
+    {
+      "id": "claude-terminou-aviso",
+      "name": "Claude terminou",
+      "enabled": true,
+      "when": "session-finished",
+      "then": "notify",
+      "text": "Tarefa concluida: {detail}",
+      "level": "ok",
+      "whileActive": false,
+      "priority": 5,
+      "forSec": 3,
+      "cooldownMin": 0,
+      "notInFront": "claude"
+    },
+    {
+      "id": "autocad-em-foco",
+      "name": "AutoCAD em foco",
+      "enabled": true,
+      "when": "app-in-front",
+      "match": "acadlt|acad",
+      "then": "goto",
+      "page": "autocad",
+      "level": "info",
+      "whileActive": true,
+      "priority": 5,
+      "forSec": 1,
+      "cooldownMin": 0,
+      "countdownSec": 0
+    },
+    {
+      "id": "fusion-em-foco",
+      "name": "Fusion em foco",
+      "enabled": true,
+      "when": "app-in-front",
+      "match": "Fusion360",
+      "then": "goto",
+      "page": "fusion",
+      "level": "info",
+      "whileActive": true,
+      "priority": 5,
+      "forSec": 1,
+      "cooldownMin": 0,
+      "countdownSec": 0
+    },
+    {
+      "id": "impressora-fim-pagina",
+      "name": "Impressora terminou",
+      "enabled": true,
+      "when": "push",
+      "match": "printer-event",
+      "then": "goto",
+      "page": "printer",
+      "level": "info",
+      "whileActive": true,
+      "priority": 7,
+      "forSec": 0,
+      "cooldownMin": 0,
+      "countdownSec": 0
+    },
+    {
+      "id": "impressora-concluida-aviso",
+      "name": "Impressão concluída",
+      "enabled": true,
+      "when": "push",
+      "match": "printer-event",
+      "then": "notify",
+      "text": "Impressão concluída",
+      "level": "ok",
+      "whileActive": false,
+      "priority": 7,
+      "forSec": 0,
+      "cooldownMin": 0,
+      "op": "=",
+      "arg": "complete"
+    },
+    {
+      "id": "impressora-erro-aviso",
+      "name": "Falha na impressão",
+      "enabled": true,
+      "when": "push",
+      "match": "printer-event",
+      "then": "notify",
+      "text": "A impressão falhou",
+      "level": "error",
+      "whileActive": false,
+      "priority": 7,
+      "forSec": 0,
+      "cooldownMin": 0,
+      "op": "=",
+      "arg": "error"
+    },
+    {
+      "id": "pc-bloqueado",
+      "name": "PC bloqueado",
+      "enabled": true,
+      "when": "pc-locked",
+      "then": "goto",
+      "page": "lock",
+      "level": "info",
+      "whileActive": true,
+      "priority": 9,
+      "forSec": 2,
+      "cooldownMin": 0,
+      "countdownSec": 0
+    }
+  ],
+  "pages": [
+    {
+      "id": "home",
+      "title": "Home",
+      "icon": "🏠",
+      "enabled": true,
+      "widgets": [
+        {
+          "appearance": {
+            "style": "cards"
+          },
+          "id": "clock",
+          "type": "clock",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 4,
+          "options": {
+            "status": true,
+            "weather": true,
+            "align": "center"
+          }
+        },
+        {
+          "id": "music",
+          "type": "html",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 4,
+          "options": {
+            "html": "@file:extras/copilotview/home-card.html"
+          }
+        },
+        {
+          "id": "stat",
+          "type": "stat",
+          "x": 0,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "metric": "cpu"
+          }
+        },
+        {
+          "id": "stat-2",
+          "type": "stat",
+          "x": 3,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "metric": "gpu"
+          }
+        },
+        {
+          "id": "stat-3",
+          "type": "stat",
+          "x": 6,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "metric": "ram"
+          }
+        },
+        {
+          "id": "stat-4",
+          "type": "stat",
+          "x": 9,
+          "y": 4,
+          "w": 3,
+          "h": 2,
+          "options": {
+            "metric": "net"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "AI quotas",
+      "icon": "✳️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "quotas",
+          "type": "quotas",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "rotate": true,
+            "pageSize": 2,
+            "rotateInterval": 8
+          }
+        }
+      ]
+    },
+    {
+      "id": "work",
+      "title": "Claude",
+      "icon": "🤖",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "status",
+          "type": "html",
+          "x": 0,
+          "y": 0,
+          "w": 7,
+          "h": 3,
+          "options": {
+            "html": "@file:extras/copilotview/claude-status.html"
+          }
+        },
+        {
+          "id": "sessions",
+          "type": "sessions",
+          "x": 7,
+          "y": 0,
+          "w": 5,
+          "h": 3
+        },
+        {
+          "id": "quotas",
+          "type": "quotas",
+          "x": 0,
+          "y": 3,
+          "w": 5,
+          "h": 3
+        },
+        {
+          "id": "inbox",
+          "type": "inbox",
+          "x": 5,
+          "y": 3,
+          "w": 3,
+          "h": 3
+        },
+        {
+          "id": "clock",
+          "type": "clock",
+          "x": 8,
+          "y": 3,
+          "w": 4,
+          "h": 3
+        }
+      ]
+    },
+    {
+      "id": "system",
+      "title": "System",
+      "icon": "📊",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "chart",
+          "type": "chart",
+          "x": 0,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "metrics": [
+              "cpu"
+            ]
+          }
+        },
+        {
+          "id": "chart-2",
+          "type": "chart",
+          "x": 6,
+          "y": 0,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "metrics": [
+              "gpu"
+            ]
+          }
+        },
+        {
+          "id": "meters",
+          "type": "meters",
+          "x": 0,
+          "y": 3,
+          "w": 6,
+          "h": 3
+        },
+        {
+          "id": "chart-3",
+          "type": "chart",
+          "x": 6,
+          "y": 3,
+          "w": 6,
+          "h": 3,
+          "options": {
+            "metrics": [
+              "down",
+              "up"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "procs",
+      "title": "Processes",
+      "icon": "⚙️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "processes",
+          "type": "processes",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6
+        }
+      ]
+    },
+    {
+      "id": "deck",
+      "title": "Shortcuts",
+      "icon": "🎛️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "shortcuts",
+          "type": "shortcuts",
+          "x": 0,
+          "y": 0,
+          "w": 9,
+          "h": 2,
+          "options": {
+            "columns": 4
+          }
+        },
+        {
+          "id": "side-volume",
+          "type": "volume",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "side-mic",
+          "type": "microphone",
+          "x": 9,
+          "y": 2,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "side-lock",
+          "type": "system-keys",
+          "x": 9,
+          "y": 4,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "music-deck",
+          "type": "html",
+          "x": 0,
+          "y": 2,
+          "w": 9,
+          "h": 4,
+          "options": {
+            "html": "@file:extras/copilotview/music-card.html"
+          }
+        }
+      ]
+    },
+    {
+      "id": "autocad",
+      "title": "AutoCAD",
+      "icon": "📐",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "console",
+          "type": "app-console",
+          "x": 0,
+          "y": 0,
+          "w": 5,
+          "h": 6,
+          "options": {
+            "control": true,
+            "dial": false
+          }
+        },
+        {
+          "id": "claude",
+          "type": "html",
+          "x": 5,
+          "y": 0,
+          "w": 4,
+          "h": 3,
+          "options": {
+            "html": "@file:extras/copilotview/claude-status.html"
+          }
+        },
+        {
+          "id": "sessions",
+          "type": "sessions",
+          "x": 5,
+          "y": 3,
+          "w": 4,
+          "h": 3
+        },
+        {
+          "id": "side-volume",
+          "type": "volume",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "side-mic",
+          "type": "microphone",
+          "x": 9,
+          "y": 2,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "side-lock",
+          "type": "system-keys",
+          "x": 9,
+          "y": 4,
+          "w": 3,
+          "h": 2
+        }
+      ]
+    },
+    {
+      "id": "fusion",
+      "title": "Fusion",
+      "icon": "🧊",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "console",
+          "type": "app-console",
+          "x": 0,
+          "y": 0,
+          "w": 5,
+          "h": 6,
+          "options": {
+            "control": true,
+            "dial": false
+          }
+        },
+        {
+          "id": "claude",
+          "type": "html",
+          "x": 5,
+          "y": 0,
+          "w": 4,
+          "h": 3,
+          "options": {
+            "html": "@file:extras/copilotview/claude-status.html"
+          }
+        },
+        {
+          "id": "sessions",
+          "type": "sessions",
+          "x": 5,
+          "y": 3,
+          "w": 4,
+          "h": 3
+        },
+        {
+          "id": "side-volume",
+          "type": "volume",
+          "x": 9,
+          "y": 0,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "side-mic",
+          "type": "microphone",
+          "x": 9,
+          "y": 2,
+          "w": 3,
+          "h": 2
+        },
+        {
+          "id": "side-lock",
+          "type": "system-keys",
+          "x": 9,
+          "y": 4,
+          "w": 3,
+          "h": 2
+        }
+      ]
+    },
+    {
+      "id": "printer",
+      "title": "Impressora 3D",
+      "icon": "🖨️",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "status",
+          "type": "html",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "html": "@file:extras/copilotview/printer-status.html",
+            "transparent": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "lock",
+      "title": "Bloqueio",
+      "icon": "🔒",
+      "enabled": true,
+      "widgets": [
+        {
+          "id": "clock",
+          "type": "clock",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 6,
+          "options": {
+            "align": "center",
+            "status": false,
+            "weather": false
+          }
+        }
+      ],
+      "photoBg": {
+        "enabled": true,
+        "dim": 55
+      }
+    }
+  ]
+}
