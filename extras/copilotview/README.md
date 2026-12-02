@@ -102,3 +102,30 @@ may take two lines. In Settings › General › App console write the key as `ic
 `📏 | Linha = l,enter`; without the `icon |` part the key is text only, as before. The AutoCAD and Fusion profiles use
 `📏 Linha`, `⭕ Círculo`, `✂️ Recortar`, `🧱 Extrudar`, `↩️ Desfazer`, `❌ Cancelar`, and so on. This needs the app built
 from this fork (the key is drawn by the panel inside the APK); an older panel shows the label only.
+
+## 3D printer page (Klipper)
+
+The agent reads a Klipper printer through its Moonraker API (read-only; it never sends a command). Set the address in
+`config.json` (there is no settings page for it yet): `"printer": { "url": "http://192.168.0.51:7125" }`; empty = off.
+`PrinterMonitor` looks every 5 s and writes three pushed values:
+
+| key | what |
+|---|---|
+| `printer` | `{ value: printing / paused / complete / error / cancelled / standby / offline, file, progress, elapsed, remaining, estimated, nozzle {t,target}, bed {t,target}, fan, speed, layer, layers }` |
+| `printer-thumb` | the picture the slicer put in the file, as a `data:` address (once per file) |
+| `printer-event` | `{ value: complete / error / cancelled }` for 3 minutes after a print ends; never on the first look |
+
+`printer-status.html` is the page (one Custom HTML widget, 12 x 6, "no card background"): the model's picture, the state,
+the file, a big percentage and bar, time left and "ends at", the layer, and nozzle / bed / fan / speed chips. Rules
+(priority 7: above the app pages, below the Claude page):
+
+```json
+{ "id": "impressora-fim-pagina", "when": "push", "match": "printer-event", "then": "goto", "page": "printer",
+  "whileActive": true, "priority": 7, "countdownSec": 0 }
+{ "id": "impressora-concluida-aviso", "when": "push", "match": "printer-event", "op": "=", "arg": "complete",
+  "then": "notify", "text": "Impressão concluída", "level": "ok" }
+{ "id": "impressora-erro-aviso", "when": "push", "match": "printer-event", "op": "=", "arg": "error",
+  "then": "notify", "text": "A impressão falhou", "level": "error" }
+```
+
+The event goes away by itself after 3 minutes, so the page lets go and the panel goes back to where it was.
