@@ -29,6 +29,17 @@
   .pinfo { font-size: min(4.8vh, 3vw); color: #aab4c3; } .pinfo b { color: #fff; font-weight: 700; }
   .pdet { all: unset; cursor: pointer; align-self: flex-start; margin-top: 1vh; padding: 2vh 3.2vw; border-radius: 4vh; background: var(--c); color: #0b1018; font-size: min(4.8vh, 3vw); font-weight: 800; }
   .pdet:active { transform: scale(.95); }
+  /* a small player strip under the printer card, only while something plays: the big card is busy with the print */
+  .prt.mini { grid-template-rows: 1fr auto; padding-bottom: 3.2vh; }
+  .prt.mini .pthumb { width: 33vh; height: 33vh; } .prt.mini { grid-template-columns: 33vh 1fr; }
+  .prt.mini .ppct { font-size: min(15vh, 8vw); }
+  .pmini { grid-column: 1 / 3; display: flex; align-items: center; gap: 2.4vw; padding-top: 2.2vh; border-top: .3vh solid #ffffff14; min-width: 0; }
+  .pmini .pt { flex: 1; min-width: 0; font-size: min(5vh, 2.6vw); color: #aab4c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmini .pt b { color: #fff; font-weight: 700; margin-right: .6em; }
+  .pmini button { all: unset; cursor: pointer; flex: none; display: flex; align-items: center; justify-content: center; width: 10vh; height: 10vh; border-radius: 50%; background: #ffffff14; color: #e8edf5; }
+  .pmini button.main { width: 12.5vh; height: 12.5vh; background: #1db954; color: #07130b; }
+  .pmini button svg { width: 46%; height: 46%; fill: currentColor; display: block; }
+  .pmini button:active { transform: scale(.92); }
   .pulse { animation: p 1.6s ease-in-out infinite; } @keyframes p { 50% { opacity: .5 } }
   [hidden] { display: none !important; }
 </style>
@@ -42,6 +53,7 @@
     <div class="pinfo" id="pinfo"></div>
     <button class="pdet" id="pdet">Detalhes &#8250;</button>
   </div>
+  <div class="pmini" id="pmini" hidden><button id="pprev"></button><button class="main" id="ppp"></button><button id="pnext"></button><div class="pt" id="ptext"></div></div>
 </div>
 <div class="wrap" id="idle"><button class="open" id="open" aria-label="Abrir Spotify">&#9835;</button><div class="lbl">Abrir Spotify</div></div>
 <div class="wrap" id="play" hidden>
@@ -69,6 +81,10 @@
   const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   let M = null, P = null, EV = null, thumb = '';
   $('pdet').onclick = () => phonebox.goto('printer');
+  $('pprev').innerHTML = I.prev; $('pnext').innerHTML = I.next; $('ppp').innerHTML = I.play;
+  $('pprev').onclick = () => phonebox.run('media-prev');
+  $('pnext').onclick = () => phonebox.run('media-next');
+  $('ppp').onclick = () => phonebox.run('media-playpause');
   function render() {
     // the printer card shows while a print runs or paused, and for a few minutes after it ends (the end event)
     const showPrinter = !!(P && (P.value === 'printing' || P.value === 'paused' || (EV && P.value !== 'offline' && P.value !== 'standby')));
@@ -87,6 +103,14 @@
       else if (P.value === 'complete') t.push('levou <b>' + dur(P.elapsed) + '</b>');
       if (P.nozzle && P.bed) t.push('bico <b>' + Math.round(P.nozzle.t) + '°</b> · mesa <b>' + Math.round(P.bed.t) + '°</b>');
       $('pinfo').innerHTML = t.join('<br>');
+      const hasMusic = !!(M && (M.title || M.app));
+      $('pmini').hidden = !hasMusic; $('prt').classList.toggle('mini', hasMusic);
+      if (hasMusic) {
+        // a track name is text from outside: it goes in as text, never as HTML
+        const b = document.createElement('b'); b.textContent = M.title || M.app;
+        $('ptext').replaceChildren(b, document.createTextNode(M.artist || ''));
+        $('ppp').innerHTML = M.playing ? I.pause : I.play;
+      }
       $('pimg').hidden = !thumb; $('pph').hidden = !!thumb;
       if (thumb && $('pimg').getAttribute('src') !== thumb) $('pimg').src = thumb;
       return;
