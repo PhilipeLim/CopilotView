@@ -634,6 +634,9 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
           <div class="results" id="cityResults" hidden></div>
         </div>
         <div class="grid2">
+          <label class="check" style="margin-bottom:6px"><input type="checkbox" data-bind="weather.auto"> <span>Follow this computer's location (the city and coordinates below change by themselves, for example between home and work)</span></label>
+          <label class="check" style="margin-bottom:10px"><input type="checkbox" data-bind="weather.autoIp"> <span>If Windows cannot tell where it is, use my IP address instead (less exact: it can be the provider's city; the address goes to ipwho.is)</span></label>
+          <p class="hint" style="margin:0 0 10px">Needs Windows Location on for desktop apps (Settings › Privacy &amp; security › Location). The place name comes from a reverse lookup that is sent the position rounded to about 1 km. A move of 5 km or more changes the city.</p>
           <div class="field"><label data-i18n="s.weather.displayName">Display name</label><input type="text" data-bind="weather.city"></div>
           <div class="row" style="gap:10px">
             <div class="field" style="flex:1"><label data-i18n="s.weather.lat">Latitude</label><input type="number" step="0.001" data-bind="weather.lat" data-type="num"></div>

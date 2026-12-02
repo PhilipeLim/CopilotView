@@ -17,6 +17,7 @@ Work branch: `feat/window-title-rule` on `PhilipeLim/CopilotView` (`upstream` is
 | `pc-locked` rule trigger | `RuleEngine.cs` | the Windows lock screen is up (secure desktop / LockApp) |
 | `icon` on App console keys | `AppConsole.cs`, `Config.cs`, `settings.html` | an emoji above the key's label; `icon \| Label = keys` in the editor |
 | `PrinterMonitor` | `PrinterMonitor.cs` | reads a Klipper printer through Moonraker (read-only) and publishes `printer`, `printer-thumb`, `printer-event` |
+| `LocationMonitor` | `LocationMonitor.cs` | the weather's city and coordinates follow where this computer is (Settings › Weather › *Follow this computer's location*) |
 | Settings card | `settings.html` | Settings › Connections › 3D printer (Klipper) |
 
 **Panel (JS/CSS inside the APK, `android/app/src/main/assets/www`)**: the key icon drawing (`widgets/console.js`, `style.css`).
@@ -60,7 +61,7 @@ the `html` widgets point to the files in this folder.
    `Config.cs`: the trigger lists). The tablet still runs the fork's 0.10.4 APK and the agent in use was built before the
    merge. Rebuild the agent and the APK (see *Running it*), plug the cable, authorize adb, `adb install -r` (same debug key,
    so no uninstall and no new pairing), keep **updates.auto off**.
-2. **Weather city**: still Tallinn (Settings › Weather). Ask for the user's city.
+2. ~~Weather city~~ done: it follows the computer's location now (see *Automatic location*).
 3. **A small cover on the player strip** inside the printer card.
 4. **Claude Code conversation mirror** (optional, off on purpose): Settings › Claude Code › "Show the conversation on the phone".
 5. **J7 Prime**: its cable only charges; with a data cable it installs the same way as the tablet (adb), Android 8 has no wireless debugging.
@@ -72,7 +73,7 @@ in `E:\ProjetosCode\CopilotView-dev\config.json`, outside git) and make sure the
 
 ## Known limits and loose ends
 
-- The weather block shows the city set in Settings › Weather (still the default, Tallinn).
+- The weather follows the computer's location when *Settings › Weather › Follow this computer's location* is on (see *Automatic location*); otherwise it is the city typed there.
 - `pc-locked` was tested by really locking the PC (fired in about 4 s, released on unlock); a UAC prompt is a secure
   desktop too, so the rule waits 2 s.
 - The Details button of the printer card and the end-of-print notification were tried on the tablet; the end event was also
@@ -244,3 +245,21 @@ When the computer is locked the panel shows one big clock over a slowly changing
 The native *Clock* widget (6 x 4) with `"options": { "status": true, "weather": true, "align": "center" }` and
 `"appearance": { "style": "cards" }`: everything centered (status line, time, date, weather), in the same card as the other
 blocks. An animated weather sky was tried and dropped: it broke the sober look of the panel.
+
+## Automatic location (weather follows the computer)
+
+For someone who works in one city and lives in another. `LocationMonitor` (agent) looks every 10 minutes, and within 30 s
+of the option being turned on, and sets the weather's `city`, `lat` and `lon`:
+
+1. **Windows Location** (Wi-Fi / GPS through the OS, about 100 m here). Nothing leaves the computer for this step. Needs
+   Settings › Privacy & security › Location, with *Let desktop apps access your location* on.
+2. Only if **`weather.autoIp`** is on and Windows cannot tell: the public IP through `ipwho.is` (the address goes to that
+   service). Less exact: Brazilian providers often resolve to the provider's city. Off by default.
+
+The place **name** comes from BigDataCloud's reverse lookup (no key), sent the position **rounded to two decimals**
+(about 1 km), never the exact one. The municipality (administrative level 8) wins over the locality, and both over
+BigDataCloud's own `city`, which can be a whole metropolitan region ("Região Metropolitana de Fortaleza"). If the lookup
+fails the city is the coordinates. The place changes only after a move of **5 km or more**, so a wobbling position does not
+make the weather flap. Off by default: `"weather": { "auto": true, "autoIp": false }`. The tablet shows the agent's
+weather, so it follows the notebook.
+
