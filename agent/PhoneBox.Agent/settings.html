@@ -1014,6 +1014,12 @@ body.solo #general > h2, body.solo #general > .lead { display: none; }
         <div class="row" style="margin-top:8px"><button class="btn sm" id="bridgeTest" onclick="bridgeTest()" data-i18n="s.bridge.test">Send a test notification</button></div>
       </div>
 
+      <div class="card" data-status="printer.url" data-area="connections">
+        <h3>3D printer (Klipper)</h3>
+        <p class="hint" style="margin:0 0 12px">Read a Klipper printer through its Moonraker API (read-only: the agent never sends a command to the printer). It feeds a printer page — state, progress, time left, temperatures and the model's picture — and a "print finished" event that rules can use. Leave empty to turn it off.</p>
+        <div class="field" style="max-width:420px"><label for="printerUrl">Moonraker address (empty = off)</label><input id="printerUrl" type="text" data-bind="printer.url" placeholder="http://192.168.0.51:7125" autocomplete="off" spellcheck="false"></div>
+      </div>
+
       <div class="card" data-area="ai">
         <h3 data-i18n="s.llamaswap.title">llama-swap stats</h3>
         <p class="hint" style="margin:0 0 12px" data-i18n="s.llamaswap.hint">Show the llama-swap router on a llama-swap widget: which models are loaded, the requests in flight with their elapsed time, requests and tokens for today, and the generation speed (off by default). Only counters, model names, the router version, the time of the last request, and the id and elapsed time of each in-flight request are sent to the phone — no prompts, requests or responses.</p>

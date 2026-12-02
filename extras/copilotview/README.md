@@ -106,7 +106,7 @@ from this fork (the key is drawn by the panel inside the APK); an older panel sh
 ## 3D printer page (Klipper)
 
 The agent reads a Klipper printer through its Moonraker API (read-only; it never sends a command). Set the address in
-`config.json` (there is no settings page for it yet): `"printer": { "url": "http://192.168.0.51:7125" }`; empty = off.
+Settings › Connections › 3D printer (Klipper), or in `config.json`: `"printer": { "url": "http://192.168.0.51:7125" }`; empty = off.
 `PrinterMonitor` looks every 5 s and writes three pushed values:
 
 | key | what |
