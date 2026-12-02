@@ -198,6 +198,28 @@ public sealed class AuditRegressionTests : IDisposable
     }
 
     [Fact]
+    public void ALockedComputerBringsTheLockPageUpAndTheUnlockTakesItBack()
+    {
+        var (engine, push, write) = Rules();
+        write("""{"id":"away","name":"Away","when":"pc-locked","then":"goto","page":"lock","whileActive":true,"priority":9}""");
+        var locked = false;
+        engine.LockProbe = () => locked;
+        engine.Evaluate();
+        Assert.DoesNotContain(push.Since(0), e => e.Kind == "goto");
+        locked = true; engine.Evaluate();
+        Assert.Contains(push.Since(0), e => e.Kind == "goto");
+        Assert.Contains("away", engine.Active());
+        locked = false; engine.Evaluate();
+        Thread.Sleep(RuleEngine.ReleaseSec * 1000 + 300);
+        engine.Evaluate();
+        Assert.Contains(push.Since(0), e => e.Kind == "back");
+        Assert.DoesNotContain("away", engine.Active());
+        engine.LockProbe = () => null; // a reader that cannot tell never counts as locked
+        engine.Evaluate();
+        Assert.DoesNotContain("away", engine.Active());
+    }
+
+    [Fact]
     public void AWindowTitleRuleFollowsTheForegroundWindowTitle()
     {
         var (engine, push, write) = Rules();

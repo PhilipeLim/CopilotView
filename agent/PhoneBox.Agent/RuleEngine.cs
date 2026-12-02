@@ -294,6 +294,8 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
                 var hit = front is not null && names.Any(n => front.Contains(n, StringComparison.OrdinalIgnoreCase));
                 return hit ? (true, front!) : (false, "");
             }
+            case "pc-locked":
+                return IsLocked() ? (true, "locked") : (false, "");
             case "window-title":
             {
                 // the title of the window in front ("README.md - Visual Studio Code", "Inbox - Gmail - Google Chrome"):
@@ -524,6 +526,22 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
         return _title;
     }
 
+    /// <summary>For tests: a fake lock reader instead of the OS probe.</summary>
+    internal Func<bool?>? LockProbe;
+
+    private bool _locked;
+    private long _lockedAt;
+
+    /// <summary>True while the computer shows its lock screen (Windows only; macOS follows the lock on its own).</summary>
+    private bool IsLocked()
+    {
+        if (LockProbe is not null) return LockProbe() == true;
+        if (_lockedAt != 0 && Environment.TickCount64 - _lockedAt < 1000) return _locked;
+        _locked = LockedOs();
+        _lockedAt = Environment.TickCount64;
+        return _locked;
+    }
+
 #if WINDOWS
     private static string? FrontTitleOs()
     {
@@ -535,6 +553,23 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
         return GetWindowText(hwnd, text, text.Capacity) > 0 ? text.ToString() : null;
     }
 
+    /// <summary>
+    /// A locked computer switches to the secure desktop, which a normal process cannot open: OpenInputDesktop fails
+    /// then. The lock screen app in front (LockApp / LogonUI) counts too. (A UAC prompt is a secure desktop as well, so
+    /// a rule on this should wait a couple of seconds.) WTSSessionInfoEx's lock flag is not used: it reads inverted
+    /// on some Windows versions.
+    /// </summary>
+    private bool LockedOs()
+    {
+        var desk = OpenInputDesktop(0, false, DesktopSwitch);
+        if (desk == 0) return true;
+        CloseDesktop(desk);
+        return FrontApp() is { } front && (front.Equals("LockApp", StringComparison.OrdinalIgnoreCase) || front.Equals("LogonUI", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private const uint DesktopSwitch = 0x0100;
+    [DllImport("user32.dll", SetLastError = true)] private static extern nint OpenInputDesktop(uint flags, bool inherit, uint access);
+    [DllImport("user32.dll")] private static extern bool CloseDesktop(nint desktop);
     [DllImport("user32.dll")] private static extern int GetWindowTextLength(nint hwnd);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(nint hwnd, System.Text.StringBuilder text, int maxCount);
 
@@ -550,6 +585,7 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
 #else
     // macOS and Linux: no window-title probe yet, so a window-title rule stays off there
     private static string? FrontTitleOs() => null;
+    private bool LockedOs() => false; // macOS has its own lock sync (Display.FollowComputerLock); Linux is not covered
 
     /// <summary>KDE Plasma under Wayland: KWin reports the window in front. Made on an ask; while this isn't (yet) such a
     /// session it is looked for again every 30 s, since an agent started at login can see the session only later.</summary>

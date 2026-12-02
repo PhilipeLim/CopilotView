@@ -141,3 +141,21 @@ of the *Now playing* slot. Like the music card, its `ICON` is empty here.
 While a print runs, the printer card also carries a small player strip (prev / play-pause / next and the track) when
 something is playing, so the player does not disappear while the card is busy with the print. With no print the
 big music card is the player; there is no second one.
+
+## Lock page: only a clock over a landscape (`pc-locked`)
+
+When the computer is locked the panel shows one big clock over a slowly changing photo, and goes back when it is unlocked.
+
+- **`pc-locked` trigger** (agent, Windows): holds while the lock screen is up. A locked Windows switches to the secure
+  desktop, which a normal process cannot open (`OpenInputDesktop` fails); the lock screen app (`LockApp` / `LogonUI`) in
+  front counts too. A UAC prompt is a secure desktop as well, so the rule waits 2 s. (`WTSSessionInfoEx`'s lock flag is
+  not used: it reads inverted on some Windows versions.) macOS has its own sync (`Display.FollowComputerLock`).
+- **Page `lock`**: one *Clock* widget, 12 x 6, centered, without the status line and weather, and **Photo background**
+  on (Settings › Pages) with the dim at about 55 %. The picture comes from the Photo frame's folder (Settings › Photo frame).
+- **Rule**: `{ "id": "pc-bloqueado", "when": "pc-locked", "then": "goto", "page": "lock", "whileActive": true,
+  "priority": 9, "forSec": 2, "countdownSec": 0 }`. Priority 9: the lock page wins over everything, the Claude page included.
+- **Photos**: `get-bing-wallpapers.ps1` downloads the latest Bing "photo of the day" images (landscapes, cities, nature,
+  picked by Bing's editors) into a folder, keeping the newest 24; point the Photo frame at that folder. Personal wallpaper
+  use only; the pictures are not ours, so keep them out of the repository. Run it by hand or from Task Scheduler once a
+  day. The panel changes the picture every minute, and the first picture after the agent starts can take up to a minute
+  (the agent scans the folder first).
