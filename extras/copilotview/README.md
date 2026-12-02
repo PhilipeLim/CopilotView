@@ -137,3 +137,11 @@ paused, and for the 3 minutes after it ends (the `printer-event`), it shows the 
 state, file, percentage and bar, time left and "ends at", nozzle / bed, and a **Detalhes** button that goes to the
 printer page (`phonebox.goto('printer')`). With no print it is the music card again. Put it on the home page in place
 of the *Now playing* slot. Like the music card, its `ICON` is empty here.
+
+### Home layout with a small player (`mini-player.html`)
+
+The home page keeps a small player always on, so it does not vanish while the right-hand card shows the printer:
+clock 6 x 2 (x 0, y 0), mini player 6 x 2 (x 0, y 2, "no card background"), the music / printer card 6 x 4 (x 6, y 0),
+and the four metric tiles below as before. The mini player shows app, title (two lines) and artist with prev /
+play-pause / next while something plays, and the Open Spotify icon when nothing does. Same four shortcuts as the music
+card; its `ICON` is empty here too.
