@@ -160,12 +160,8 @@ When the computer is locked the panel shows one big clock over a slowly changing
   day. The panel changes the picture every minute, and the first picture after the agent starts can take up to a minute
   (the agent scans the folder first).
 
-### Clock card with a sky that follows the weather (`clock-card.html`)
+### Clock block on the home page
 
-Replaces the *Clock* widget on the home page (6 x 4) with a Custom HTML card, **without** "no card background", so it is
-a rounded rectangle like the other blocks. Everything is centered: the time (seconds small), the date, then the weather
-(icon, temperature, description, high / low and feels-like). The background is a sky drawn from the forecast the
-panel already has (`phonebox.on('weather')`: Open-Meteo's `weather_code` and `is_day`): clear day (blue with a sun glow),
-clear night (stars), partly cloudy and overcast (drifting clouds), rain (drops), thunderstorm (rain and flashes), snow
-and fog, each with a day and a night palette. Canvas at ~30 fps, paused while the page is hidden. No external service, no
-photos, no key. The weather is the one in Settings › Weather: set your own city there.
+The native *Clock* widget (6 x 4) with `"options": { "status": true, "weather": true, "align": "center" }` and
+`"appearance": { "style": "cards" }`: everything centered (status line, time, date, weather), in the same card as the other
+blocks. An animated weather sky was tried and dropped: it broke the sober look of the panel.
