@@ -54,6 +54,22 @@ the `html` widgets point to the files in this folder.
   `adb shell am start -a android.intent.action.VIEW -d 'phonebox://pair?<fragment of the link>'`, then confirm on the tablet.
 - **Screenshots of the tablet**: `adb exec-out screencap -p > shot.png`.
 
+## Pending (next session)
+
+1. **Bring 0.10.6 to the tablet**: `main` now contains upstream 0.10.6 (merged 2026-12-02, one trivial conflict in
+   `Config.cs`: the trigger lists). The tablet still runs the fork's 0.10.4 APK and the agent in use was built before the
+   merge. Rebuild the agent and the APK (see *Running it*), plug the cable, authorize adb, `adb install -r` (same debug key,
+   so no uninstall and no new pairing), keep **updates.auto off**.
+2. **Weather city**: still Tallinn (Settings › Weather). Ask for the user's city.
+3. **A small cover on the player strip** inside the printer card.
+4. **Claude Code conversation mirror** (optional, off on purpose): Settings › Claude Code › "Show the conversation on the phone".
+5. **J7 Prime**: its cable only charges; with a data cable it installs the same way as the tablet (adb), Android 8 has no wireless debugging.
+6. A real **print end-to-end** (end-of-print page and notification) was only driven with a simulated value.
+7. Housekeeping: delete the stale local branch `feat/contexto-app`.
+
+To get the tablet working again after a restart of the PC, start the agent (command in *Running it*; the isolated config is
+in `E:\ProjetosCode\CopilotView-dev\config.json`, outside git) and make sure the tablet is on the same Wi-Fi.
+
 ## Known limits and loose ends
 
 - The weather block shows the city set in Settings › Weather (still the default, Tallinn).
