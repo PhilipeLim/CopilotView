@@ -129,3 +129,11 @@ the file, a big percentage and bar, time left and "ends at", the layer, and nozz
 ```
 
 The event goes away by itself after 3 minutes, so the page lets go and the panel goes back to where it was.
+
+### Printer card on the home page (`home-card.html`)
+
+Same card as `music-card.html` (music, or the Open Spotify button when nothing plays), and while a print runs or is
+paused, and for the 3 minutes after it ends (the `printer-event`), it shows the printer instead: the model's picture,
+state, file, percentage and bar, time left and "ends at", nozzle / bed, and a **Detalhes** button that goes to the
+printer page (`phonebox.goto('printer')`). With no print it is the music card again. Put it on the home page in place
+of the *Now playing* slot. Like the music card, its `ICON` is empty here.

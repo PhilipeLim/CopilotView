@@ -1,0 +1,110 @@
+<style>
+  body { margin: 0; height: 100vh; font-family: system-ui, sans-serif; color: #e8edf5; display: grid; }
+  .wrap { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3vh; padding: 5vh 5vw; box-sizing: border-box; text-align: center; }
+  .open { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 38vh; height: 38vh; border-radius: 22%; overflow: hidden; background: #1db954; color: #07130b; font-size: 18vh; line-height: 1; box-shadow: 0 2vh 6vh #1db95455; transition: transform .12s; }
+  .open img { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .open:active { transform: scale(.94); }
+  .lbl { font-size: 6vh; color: #aab4c3; }
+  .tag { font-size: 5vh; letter-spacing: .16em; text-transform: uppercase; color: #1db954; font-weight: 700; }
+  .title { font-size: 9vh; font-weight: 800; line-height: 1.08; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .artist { font-size: 6.4vh; color: #c5cedb; }
+  .album { font-size: 5vh; color: #8a94a3; }
+  .ctl { display: flex; gap: 5vw; margin-top: 2vh; align-items: center; }
+  .ctl button { all: unset; cursor: pointer; display: flex; align-items: center; justify-content: center; width: 14vh; height: 14vh; border-radius: 50%; background: #ffffff14; color: #e8edf5; }
+  .ctl button svg { width: 44%; height: 44%; fill: currentColor; display: block; }
+  .ctl button.main { background: #1db954; color: #07130b; width: 20vh; height: 20vh; }
+  .ctl button:active { transform: scale(.92); }
+  /* 3D printer mode: shown instead of the music while a print runs (or just ended) */
+  .prt { height: 100vh; box-sizing: border-box; padding: 5vh 4vw; display: grid; grid-template-columns: 40vh 1fr; gap: 4vw; align-items: center; --c: #60a5fa; }
+  .pthumb { width: 40vh; height: 40vh; border-radius: 4vh; background: linear-gradient(160deg, #e8edf4, #b4bfce); border: .7vh solid var(--c); box-shadow: 0 0 5vh color-mix(in srgb, var(--c) 40%, transparent); display: grid; place-items: center; overflow: hidden; }
+  .pthumb img { width: 92%; height: 92%; object-fit: contain; display: block; }
+  .pthumb .ph { font-size: 16vh; opacity: .45; }
+  .pmain { display: flex; flex-direction: column; gap: 1.6vh; min-width: 0; }
+  .ptag { font-size: min(4.6vh, 3vw); letter-spacing: .16em; text-transform: uppercase; color: var(--c); font-weight: 800; }
+  .pfile { font-size: min(6vh, 3.6vw); font-weight: 700; color: #f3f6fb; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ppct { font-size: min(19vh, 10vw); font-weight: 800; line-height: 1; letter-spacing: -.02em; color: #fff; }
+  .ppct small { font-size: .38em; font-weight: 700; color: var(--c); margin-left: .15em; }
+  .pbar { height: 2.8vh; border-radius: 2vh; background: #ffffff14; overflow: hidden; }
+  .pbar i { display: block; height: 100%; width: 0; border-radius: inherit; background: var(--c); transition: width .8s ease; }
+  .pinfo { font-size: min(4.8vh, 3vw); color: #aab4c3; } .pinfo b { color: #fff; font-weight: 700; }
+  .pdet { all: unset; cursor: pointer; align-self: flex-start; margin-top: 1vh; padding: 2vh 3.2vw; border-radius: 4vh; background: var(--c); color: #0b1018; font-size: min(4.8vh, 3vw); font-weight: 800; }
+  .pdet:active { transform: scale(.95); }
+  .pulse { animation: p 1.6s ease-in-out infinite; } @keyframes p { 50% { opacity: .5 } }
+  [hidden] { display: none !important; }
+</style>
+<div class="prt" id="prt" hidden>
+  <div class="pthumb"><img id="pimg" alt="" hidden><div class="ph" id="pph">&#128424;</div></div>
+  <div class="pmain">
+    <div class="ptag" id="ptag"></div>
+    <div class="pfile" id="pfile"></div>
+    <div class="ppct" id="ppct"></div>
+    <div class="pbar"><i id="pfill"></i></div>
+    <div class="pinfo" id="pinfo"></div>
+    <button class="pdet" id="pdet">Detalhes &#8250;</button>
+  </div>
+</div>
+<div class="wrap" id="idle"><button class="open" id="open" aria-label="Abrir Spotify">&#9835;</button><div class="lbl">Abrir Spotify</div></div>
+<div class="wrap" id="play" hidden>
+  <div class="tag" id="app">Música</div>
+  <div class="title" id="title"></div>
+  <div class="artist" id="artist"></div>
+  <div class="album" id="album"></div>
+  <div class="ctl"><button id="prev"></button><button class="main" id="pp"></button><button id="next"></button></div>
+</div>
+<script>
+  // The app's own icon, as a data: address (from the Spotify package's Assets\Square150x150Logo.scale-400.png on this PC).
+  // Left empty here: the logo is not redistributed; empty falls back to the green button with a note.
+  const $ = (id) => document.getElementById(id); // ids like open / name are also window properties, so look them up
+  const ICON = '';
+  if (ICON) $('open').innerHTML = '<img alt="Spotify" src="' + ICON + '">';
+  const svg = (d) => '<svg viewBox="0 0 24 24"><path d="' + d + '"/></svg>';
+  const I = { prev: svg('M6 5h2.4v14H6zM20 5v14L9.2 12z'), next: svg('M15.6 5H18v14h-2.4zM4 5l10.8 7L4 19z'), play: svg('M7.5 4.8v14.4L19.5 12z'), pause: svg('M6.5 5h4v14h-4zM13.5 5h4v14h-4z') };
+  $('prev').innerHTML = I.prev; $('next').innerHTML = I.next; $('pp').innerHTML = I.play;
+  $('open').onclick = () => phonebox.run('spotify-open');
+  $('prev').onclick = () => phonebox.run('media-prev');
+  $('next').onclick = () => phonebox.run('media-next');
+  $('pp').onclick = () => phonebox.run('media-playpause');
+  const LOOK = { printing: ['Imprimindo', '#60a5fa'], paused: ['Pausada', '#fbbf24'], complete: ['Concluída', '#34d399'], error: ['Erro na impressão', '#f87171'], cancelled: ['Cancelada', '#f87171'] };
+  const dur = (s) => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60); return h ? h + ' h ' + String(m).padStart(2, '0') + ' min' : s < 60 ? s + ' s' : m + ' min'; };
+  const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  let M = null, P = null, EV = null, thumb = '';
+  $('pdet').onclick = () => phonebox.goto('printer');
+  function render() {
+    // the printer card shows while a print runs or paused, and for a few minutes after it ends (the end event)
+    const showPrinter = !!(P && (P.value === 'printing' || P.value === 'paused' || (EV && P.value !== 'offline' && P.value !== 'standby')));
+    $('prt').hidden = !showPrinter;
+    const music = !showPrinter && !!(M && (M.title || M.app));
+    $('idle').hidden = showPrinter || music; $('play').hidden = !music;
+    if (showPrinter) {
+      const [label, color] = LOOK[P.value] || [P.value, '#60a5fa'];
+      $('prt').style.setProperty('--c', color);
+      $('ptag').textContent = label; $('ptag').className = 'ptag' + (P.value === 'printing' ? ' pulse' : '');
+      $('pfile').textContent = P.file || '';
+      $('ppct').innerHTML = Math.round(P.progress || 0) + '<small>%</small>';
+      $('pfill').style.width = Math.min(100, P.progress || 0) + '%';
+      const t = [];
+      if ((P.value === 'printing' || P.value === 'paused') && P.remaining != null) t.push('restam <b>' + dur(P.remaining) + '</b> · termina às <b>' + clock(Date.now() + P.remaining * 1000) + '</b>');
+      else if (P.value === 'complete') t.push('levou <b>' + dur(P.elapsed) + '</b>');
+      if (P.nozzle && P.bed) t.push('bico <b>' + Math.round(P.nozzle.t) + '°</b> · mesa <b>' + Math.round(P.bed.t) + '°</b>');
+      $('pinfo').innerHTML = t.join('<br>');
+      $('pimg').hidden = !thumb; $('pph').hidden = !!thumb;
+      if (thumb && $('pimg').getAttribute('src') !== thumb) $('pimg').src = thumb;
+      return;
+    }
+    if (!music) return;
+    $('app').textContent = M.app || 'Música';
+    $('title').textContent = M.title || '';
+    $('artist').textContent = M.artist || '';
+    $('album').textContent = M.album || '';
+    $('pp').innerHTML = M.playing ? I.pause : I.play;
+  }
+  phonebox.on('state', (s) => { M = s && s.media; render(); });
+  phonebox.on('push', (all) => {
+    const item = (k) => all && all[k] && all[k].data;
+    P = item('printer') || null; EV = item('printer-event') || null;
+    const th = item('printer-thumb');
+    thumb = th && th.value && (!P || !P.file || th.file === P.file) ? th.value : '';
+    render();
+  });
+  setInterval(render, 30000); // the "ends at" time follows the minute
+</script>
