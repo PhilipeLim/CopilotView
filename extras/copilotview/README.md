@@ -159,10 +159,3 @@ When the computer is locked the panel shows one big clock over a slowly changing
   use only; the pictures are not ours, so keep them out of the repository. Run it by hand or from Task Scheduler once a
   day. The panel changes the picture every minute, and the first picture after the agent starts can take up to a minute
   (the agent scans the folder first).
-
-### Daily download (Task Scheduler)
-
-Task `CopilotView - fotos do Bing` (current user, daily 08:30, "run as soon as possible if a start was missed", only with
-network, 10 min limit) runs `get-bing-wallpapers.ps1 -Folder E:\ProjetosCode\CopilotView-dev\wallpapers` hidden. It runs
-while the session is locked (the user stays signed in); if the PC is off or the user signed out at 08:30 it runs at the
-next opportunity after sign-in. Remove it with `Unregister-ScheduledTask -TaskName 'CopilotView - fotos do Bing' -Confirm:$false`.
