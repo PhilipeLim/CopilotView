@@ -34,7 +34,7 @@ and a notification with the same condition:
 ## Music card (`music-card.html`)
 
 Replaces the *Now playing* widget on the home page: with nothing playing it shows a big green button that opens
-Spotify; with music playing it shows the track and prev / play-pause / next. It needs four shortcuts:
+Spotify; with music playing it shows the album cover (the agent keeps the picture of the current track: `/agent/api/art?id=<artId>`) on the left and the track and prev / play-pause / next on the right (centered, without the picture, when the track has no cover). It needs four shortcuts:
 
 | id | cmd | args |
 |---|---|---|

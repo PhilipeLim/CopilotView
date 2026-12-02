@@ -41,6 +41,21 @@
   .pmini button svg { width: 46%; height: 46%; fill: currentColor; display: block; }
   .pmini button:active { transform: scale(.92); }
   .pulse { animation: p 1.6s ease-in-out infinite; } @keyframes p { 50% { opacity: .5 } }
+  /* the player: the album cover on the left, the track and the keys on the right (centered when there is no cover) */
+  .play { height: 100vh; box-sizing: border-box; padding: 5vh 4vw; display: grid; grid-template-columns: 50vh 1fr; gap: 3.5vw; align-items: center; }
+  .play.noart { grid-template-columns: 1fr; justify-items: center; } .play.noart .cover { display: none; }
+  .cover { width: 50vh; height: 50vh; border-radius: 3vh; overflow: hidden; background: #ffffff0f; display: grid; place-items: center; box-shadow: 0 2vh 5vh #0006; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cph { font-size: 16vh; opacity: .4; }
+  .ptx { min-width: 0; display: flex; flex-direction: column; gap: 1.2vh; align-items: flex-start; text-align: left; }
+  .play.noart .ptx { align-items: center; text-align: center; }
+  .ptx .tag { font-size: min(4.6vh, 2.8vw); }
+  .ptx .title { font-size: min(7.6vh, 3.5vw); font-weight: 800; line-height: 1.1; -webkit-line-clamp: 2; }
+  .ptx .artist { font-size: min(5.6vh, 2.8vw); }
+  .ptx .album { font-size: min(4.4vh, 2.3vw); }
+  .ptx .ctl { margin-top: 1.6vh; gap: 2.2vw; }
+  .ptx .ctl button { width: 11vh; height: 11vh; }
+  .ptx .ctl button.main { width: 14vh; height: 14vh; }
   [hidden] { display: none !important; }
 </style>
 <div class="prt" id="prt" hidden>
@@ -56,12 +71,15 @@
   <div class="pmini" id="pmini" hidden><button id="pprev"></button><button class="main" id="ppp"></button><button id="pnext"></button><div class="pt" id="ptext"></div></div>
 </div>
 <div class="wrap" id="idle"><button class="open" id="open" aria-label="Abrir Spotify">&#9835;</button><div class="lbl">Abrir Spotify</div></div>
-<div class="wrap" id="play" hidden>
-  <div class="tag" id="app">Música</div>
-  <div class="title" id="title"></div>
-  <div class="artist" id="artist"></div>
-  <div class="album" id="album"></div>
-  <div class="ctl"><button id="prev"></button><button class="main" id="pp"></button><button id="next"></button></div>
+<div class="play" id="play" hidden>
+  <div class="cover"><img id="art" alt="" hidden><div class="cph" id="cph">&#9835;</div></div>
+  <div class="ptx">
+    <div class="tag" id="app">Música</div>
+    <div class="title" id="title"></div>
+    <div class="artist" id="artist"></div>
+    <div class="album" id="album"></div>
+    <div class="ctl"><button id="prev"></button><button class="main" id="pp"></button><button id="next"></button></div>
+  </div>
 </div>
 <script>
   // The app's own icon, as a data: address (from the Spotify package's Assets\Square150x150Logo.scale-400.png on this PC).
@@ -85,6 +103,14 @@
   $('pprev').onclick = () => phonebox.run('media-prev');
   $('pnext').onclick = () => phonebox.run('media-next');
   $('ppp').onclick = () => phonebox.run('media-playpause');
+  // the album cover: the agent keeps the picture of the current track (artId changes with the track)
+  $('art').onerror = () => { $('art').hidden = true; $('cph').hidden = false; $('play').classList.add('noart'); };
+  function setArt(m) {
+    const has = Number(m.artId) > 0;
+    $('play').classList.toggle('noart', !has);
+    $('art').hidden = !has; $('cph').hidden = has;
+    if (has) { const src = '/agent/api/art?id=' + m.artId; if ($('art').getAttribute('src') !== src) $('art').src = src; }
+  }
   function render() {
     // the printer card shows while a print runs or paused, and for a few minutes after it ends (the end event)
     const showPrinter = !!(P && (P.value === 'printing' || P.value === 'paused' || (EV && P.value !== 'offline' && P.value !== 'standby')));
@@ -121,6 +147,7 @@
     $('artist').textContent = M.artist || '';
     $('album').textContent = M.album || '';
     $('pp').innerHTML = M.playing ? I.pause : I.play;
+    setArt(M);
   }
   phonebox.on('state', (s) => { M = s && s.media; render(); });
   phonebox.on('push', (all) => {
