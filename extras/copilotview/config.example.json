@@ -222,8 +222,8 @@
       "page": "autocad",
       "level": "info",
       "whileActive": true,
-      "priority": 5,
-      "forSec": 1,
+      "priority": 8,
+      "forSec": 0,
       "cooldownMin": 0,
       "countdownSec": 0
     },
@@ -237,8 +237,8 @@
       "page": "fusion",
       "level": "info",
       "whileActive": true,
-      "priority": 5,
-      "forSec": 1,
+      "priority": 8,
+      "forSec": 0,
       "cooldownMin": 0,
       "countdownSec": 0
     },

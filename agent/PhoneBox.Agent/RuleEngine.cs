@@ -533,7 +533,9 @@ public sealed class RuleEngine(ConfigStore config, PushStore push, SessionMonito
     private string? FrontApp()
     {
         if (FrontProbe is not null) return FrontProbe();
-        if (_frontAt != 0 && Environment.TickCount64 - _frontAt < 1500) return _front;
+        // Windows reads it in microseconds, so it is fresh on every pass (a new front app is seen within the 1 s tick);
+        // the other systems start a process for it and keep the answer longer
+        if (_frontAt != 0 && Environment.TickCount64 - _frontAt < (OperatingSystem.IsWindows() ? 300 : 1500)) return _front;
         // timed from the end of the probe: osascript or xdotool can take up to 2 s, and every app-in-front rule in
         // the same pass must reuse that answer instead of starting its own probe
         _front = FrontAppOs();

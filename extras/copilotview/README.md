@@ -75,6 +75,19 @@ the `html` widgets point to the files in this folder.
 To get the tablet working again after a restart of the PC, start the agent (command in *Running it*; the isolated config is
 in `E:\ProjetosCode\CopilotView-dev\config.json`, outside git) and make sure the tablet is on the same Wi-Fi.
 
+## Fast page switching (app in front)
+
+The switch to the AutoCAD / Fusion page can be held back by three things, all settings, none in the code:
+
+- **Priority**: a held page blocks rules of lower priority. "Claude finished" (8) stays up until Claude is in front, so an
+  app rule at 5 never got through after a finished task. The app rules (`autocad-em-foco`, `fusion-em-foco`) are now **8**
+  as well (equal priority goes through; lock 9 still wins).
+- **Display › `touchGraceSec`** (default 20): no automatic switch for that long after a touch on the tablet. Set to **3**.
+- **Display › `minDwellSec`** (default 15): minimum time on a page after an automatic switch. Set to **2**.
+
+Also `forSec: 0` on those rules and the agent reads the front window afresh on every 1 s pass on Windows (it kept the
+answer for 1.5 s before). With two monitors the foreground window is still the one global window, whichever screen it is on.
+
 ## Known limits and loose ends
 
 - The weather follows the computer's location when *Settings › Weather › Follow this computer's location* is on (see *Automatic location*); otherwise it is the city typed there.
