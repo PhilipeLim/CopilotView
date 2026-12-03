@@ -66,6 +66,12 @@ the `html` widgets point to the files in this folder.
    agent (`/api/pair/start` + `phonebox://pair?...` intent). The tablet (Tab A9+) still runs an older fork APK. The test
    agent (port 18765) runs a build from before the latest upstream merges: rebuild it too.
 2. ~~Weather city~~ done: it follows the computer's location now (see *Automatic location*).
+0. **Photos for the lock page** (2026-12-03): the folder `E:\ProjetosCode\CopilotView-dev\wallpapers` has 20 pictures (8 Bing,
+   12 Wikimedia Commons; Commons answered 429 after 12). Run `get-bing-wallpapers.ps1 -Folder ... -Commons 50` again later
+   to reach up to 200. Open choice: how to refresh daily (by hand / a Windows task the user sets up / an agent downloader;
+   the user does not want scheduled tasks created without asking).
+   Lock page is done and committed (corner clock, no dim, 30 s, shuffled). AutoCAD switch tested and fast; Fusion has the
+   same settings but was not tried yet.
 3. **A small cover on the player strip** inside the printer card.
 4. **Claude Code conversation mirror** (optional, off on purpose): Settings › Claude Code › "Show the conversation on the phone".
 5. **J7 Prime**: its cable only charges; with a data cable it installs the same way as the tablet (adb), Android 8 has no wireless debugging.
