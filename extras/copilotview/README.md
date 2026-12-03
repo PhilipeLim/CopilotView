@@ -234,15 +234,18 @@ When the computer is locked the panel shows one big clock over a slowly changing
   desktop, which a normal process cannot open (`OpenInputDesktop` fails); the lock screen app (`LockApp` / `LogonUI`) in
   front counts too. A UAC prompt is a secure desktop as well, so the rule waits 2 s. (`WTSSessionInfoEx`'s lock flag is
   not used: it reads inverted on some Windows versions.) macOS has its own sync (`Display.FollowComputerLock`).
-- **Page `lock`**: one *Clock* widget, 12 x 6, centered, without the status line and weather, and **Photo background**
-  on (Settings › Pages) with the dim at about 55 %. The picture comes from the Photo frame's folder (Settings › Photo frame).
+- **Page `lock`**: one small *Clock* widget (3 x 1, bottom-left corner, left aligned, no status line or weather) over a
+  clean photo: **Photo background** on with **dim 0** (no veil; the clock gets a soft text shadow so it reads on bright
+  pictures) and **`everySec` 30** (Settings › Pages › Photo background › Every). The picture comes from the Photo frame's
+  folder (Settings › Photo frame). The list is shuffled each time the panel loads it, so it never starts on the same photo.
 - **Rule**: `{ "id": "pc-bloqueado", "when": "pc-locked", "then": "goto", "page": "lock", "whileActive": true,
   "priority": 9, "forSec": 2, "countdownSec": 0 }`. Priority 9: the lock page wins over everything, the Claude page included.
-- **Photos**: `get-bing-wallpapers.ps1` downloads the latest Bing "photo of the day" images (landscapes, cities, nature,
-  picked by Bing's editors) into a folder, keeping the newest 24; point the Photo frame at that folder. Personal wallpaper
-  use only; the pictures are not ours, so keep them out of the repository. Run it by hand or from Task Scheduler once a
-  day. The panel changes the picture every minute, and the first picture after the agent starts can take up to a minute
-  (the agent scans the folder first).
+- **Photos**: `get-bing-wallpapers.ps1` downloads the Bing "photo of the day" images (about the last 8 days) and random
+  *Featured pictures of landscapes* from Wikimedia Commons (`-Commons N` per run; Commons answers 429 to fast clients, so
+  it waits 4 s between pictures and a later run continues), keeping the newest 200 (`-Keep`). Point the Photo frame at that
+  folder. Personal wallpaper use only; the pictures are not ours, so keep them out of the repository. It runs by hand; no
+  scheduled job is installed (a daily refresh is an open choice: by hand, a Windows task the user sets up, or an agent
+  downloader). The first picture after the agent starts can take up to a minute (the agent scans the folder first).
 
 ### Clock block on the home page
 

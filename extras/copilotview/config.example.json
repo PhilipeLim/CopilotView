@@ -738,11 +738,11 @@
           "id": "clock",
           "type": "clock",
           "x": 0,
-          "y": 0,
-          "w": 12,
-          "h": 6,
+          "y": 5,
+          "w": 3,
+          "h": 1,
           "options": {
-            "align": "center",
+            "align": "left",
             "status": false,
             "weather": false
           }
@@ -750,7 +750,8 @@
       ],
       "photoBg": {
         "enabled": true,
-        "dim": 55
+        "dim": 0,
+        "everySec": 30
       }
     }
   ]

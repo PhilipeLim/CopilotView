@@ -618,6 +618,8 @@ public sealed class PhotoBgConfig
     public bool Enabled { get; set; }
     /// <summary>How dark the photo is, 0–90 % (45 when unset), like the wallpaper's dim.</summary>
     public int Dim { get; set; } = 45;
+    /// <summary>Seconds between pictures, 5–3600 (60 when unset).</summary>
+    public int EverySec { get; set; } = 60;
 }
 
 public sealed class WidgetConfig
@@ -1368,7 +1370,7 @@ public sealed partial class ConfigStore(string path)
             p.Title = p.Title.Trim();
             if (p.IdleSec is { } idleSec) p.IdleSec = Math.Clamp(idleSec, 0, 86400);
             // a photo background is off unless enabled; its dim is a percentage like the wallpaper's
-            if (p.PhotoBg is { } photoBg) { photoBg.Dim = Math.Clamp(photoBg.Dim, 0, 90); if (!photoBg.Enabled) p.PhotoBg = null; }
+            if (p.PhotoBg is { } photoBg) { photoBg.Dim = Math.Clamp(photoBg.Dim, 0, 90); photoBg.EverySec = Math.Clamp(photoBg.EverySec, 5, 3600); if (!photoBg.Enabled) p.PhotoBg = null; }
             var originalId = p.Id;
             p.Id = reservedPages.TryGetValue(p, out var reservedPage)
                 ? reservedPage : UniqueLayoutId(LayoutId(tpl?.Id ?? p.Title, "page"), pageIds);

@@ -1923,7 +1923,7 @@ export function buildLayout() {
       bg.append(...imgs, shade);
       sec.prepend(bg);
       // the tick drives the slideshow: fetch the list, then a new picture every minute on this page only
-      photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: 60_000, urls: new Set(), alive: true });
+      photoBg.set(p.id, { id: p.id, layer: imgs, front: 0, inflight: null, order: [], pos: 0, listAt: 0, nextAt: 0, every: Math.max(5, Math.min(3600, +p.photoBg.everySec || 60)) * 1000, urls: new Set(), alive: true });
     }
     PhoneBoxAppearance.page(sec, grid, pageAppearance);
     sec.dataset.id = p.id;
@@ -2047,6 +2047,8 @@ async function bgLoadList(st) {
     if (!st.alive) return;
     if (r.scanning) { st.listAt = Date.now() - 9 * 60_000; return; } // ask again in a minute
     const list = Array.isArray(r.ids) ? r.ids : [];
+    // shuffled on every load, so each visit to the page starts on another picture and the order is never the folder's
+    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
     st.order = list; st.pos = 0;
     if (!list.length) st.listAt = Date.now() - 9 * 60_000; // nothing to show: ask again in a minute
   } catch (_) {
