@@ -57,16 +57,20 @@ the `html` widgets point to the files in this folder.
 
 ## Pending (next session)
 
-1. **Bring 0.10.6 to the tablet**: `main` now contains upstream 0.10.6 (merged 2026-12-02, one trivial conflict in
-   `Config.cs`: the trigger lists). The tablet still runs the fork's 0.10.4 APK and the agent in use was built before the
-   merge. Rebuild the agent and the APK (see *Running it*), plug the cable, authorize adb, `adb install -r` (same debug key,
-   so no uninstall and no new pairing), keep **updates.auto off**.
+1. **Upstream 0.10.9** is out (the panel shows "0.10.9: connect USB to update"; informational, `updates.auto` stays off).
+   `main` is at upstream 0.10.8. Decision 2026-12-03: **not yet**. When wanted: `git fetch upstream && git merge
+   upstream/main`, rebuild APK (Gradle in the app Terminal, JDK 21 at `C:\Program Files\Eclipse Adoptium\jdk-21.0.13.10002-hotspot`,
+   `ANDROID_HOME=E:\Android\Sdk`) and `adb install -r` (same debug key, no new pairing).
+   Done 2026-12-03: the 0.10.8 APK was built from `main` and installed on a **Galaxy A54** (SM-A546E) over wireless adb
+   (pair with the code from Developer options › Wireless debugging, then `adb connect <ip>:<port>`), then paired with the
+   agent (`/api/pair/start` + `phonebox://pair?...` intent). The tablet (Tab A9+) still runs an older fork APK. The test
+   agent (port 18765) runs a build from before the latest upstream merges: rebuild it too.
 2. ~~Weather city~~ done: it follows the computer's location now (see *Automatic location*).
 3. **A small cover on the player strip** inside the printer card.
 4. **Claude Code conversation mirror** (optional, off on purpose): Settings › Claude Code › "Show the conversation on the phone".
 5. **J7 Prime**: its cable only charges; with a data cable it installs the same way as the tablet (adb), Android 8 has no wireless debugging.
 6. A real **print end-to-end** (end-of-print page and notification) was only driven with a simulated value.
-7. Housekeeping: delete the stale local branch `feat/contexto-app`.
+7. ~~Housekeeping~~ done 2026-12-03: all old branches deleted, locally and in the fork (only `main` is left).
 
 To get the tablet working again after a restart of the PC, start the agent (command in *Running it*; the isolated config is
 in `E:\ProjetosCode\CopilotView-dev\config.json`, outside git) and make sure the tablet is on the same Wi-Fi.
