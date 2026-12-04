@@ -81,6 +81,23 @@ the `html` widgets point to the files in this folder.
 To get the tablet working again after a restart of the PC, start the agent (command in *Running it*; the isolated config is
 in `E:\ProjetosCode\CopilotView-dev\config.json`, outside git) and make sure the tablet is on the same Wi-Fi.
 
+## Install on Windows (one click, no adb)
+
+The phone and the PC talk over Wi-Fi; the app finds the PC again by itself on the same network (it asks the pinned
+certificate, so a new IP after a reboot or another Wi-Fi is no problem). Two things were missing after a reboot: the agent
+was not running, and Windows Firewall blocked the phone (the Wi-Fi was marked *Public* and there was no rule).
+
+1. **Publish the agent** once (and again after changing agent code):
+   `dotnet publish agent/PhoneBox.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o E:\ProjetosCode\CopilotView-devpp`
+   (`PhoneBoxAgent.exe`, about 170 MB, kept outside git). The config stays in `E:\ProjetosCode\CopilotView-dev\config.json`.
+2. **Double-click `extras\copilotview\Instalar CopilotView.cmd`** once and approve the administrator prompt. It adds the
+   firewall rule *CopilotView agent* (inbound TCP 8766, this program only, local subnet only, Private and Public networks)
+   and puts a **CopilotView** shortcut on the Desktop. `install-copilotview.ps1 -Remove` undoes both.
+3. **Click the Desktop shortcut** (runs `start-copilotview.ps1`; does nothing if the agent already runs). The agent has a
+   tray icon; its menu has *Start with Windows* if you want it at every login (not done by default).
+4. Phone and PC on the same Wi-Fi, the panel app open on the phone: it reconnects on its own within a minute or so. If it
+   does not, Settings › Phones › the pairing QR / link, or the app's "search the network" button.
+
 ## Fast page switching (app in front)
 
 The switch to the AutoCAD / Fusion page can be held back by three things, all settings, none in the code:
