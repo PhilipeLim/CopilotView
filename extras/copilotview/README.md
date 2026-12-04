@@ -98,6 +98,8 @@ was not running, and Windows Firewall blocked the phone (the Wi-Fi was marked *P
 4. Phone and PC on the same Wi-Fi, the panel app open on the phone: it reconnects on its own within a minute or so. If it
    does not, Settings › Phones › the pairing QR / link, or the app's "search the network" button.
 
+**Why the phone did not find the PC (2026-12-03):** the app's *automatic network search* is off by default upstream. After the reboot the PC had a new address (another Wi-Fi), so the phone only knew the old one. Fixed on the phone by turning on the search switch in the connection settings and tapping "Search this Wi-Fi"; in this fork the switch is **on by default** (`AgentLink.autoSearch`), so a fresh install does it by itself. The search runs only while the panel is on screen, on the phone's own private /24.
+
 ## Fast page switching (app in front)
 
 The switch to the AutoCAD / Fusion page can be held back by three things, all settings, none in the code:
