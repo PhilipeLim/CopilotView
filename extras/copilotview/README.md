@@ -88,7 +88,7 @@ certificate, so a new IP after a reboot or another Wi-Fi is no problem). Two thi
 was not running, and Windows Firewall blocked the phone (the Wi-Fi was marked *Public* and there was no rule).
 
 1. **Publish the agent** once (and again after changing agent code):
-   `dotnet publish agent/PhoneBox.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o E:\ProjetosCode\CopilotView-devpp`
+   `dotnet publish agent/PhoneBox.Agent -c Release -f net10.0-windows10.0.19041.0 -r win-x64 --self-contained true -p:PublishSingleFile=true -o E:\ProjetosCode\CopilotView-dev\app`
    (`PhoneBoxAgent.exe`, about 170 MB, kept outside git). The config stays in `E:\ProjetosCode\CopilotView-dev\config.json`.
 2. **Double-click `extras\copilotview\Instalar CopilotView.cmd`** once and approve the administrator prompt. It adds the
    firewall rule *CopilotView agent* (inbound TCP 8766, this program only, local subnet only, Private and Public networks)
