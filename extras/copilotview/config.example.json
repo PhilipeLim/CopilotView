@@ -436,7 +436,14 @@
           "x": 0,
           "y": 3,
           "w": 5,
-          "h": 3
+          "h": 3,
+          "options": {
+            "providers": [
+              "claude"
+            ],
+            "rotate": false,
+            "pageSize": 0
+          }
         },
         {
           "id": "inbox",
@@ -452,7 +459,15 @@
           "x": 8,
           "y": 3,
           "w": 4,
-          "h": 3
+          "h": 3,
+          "options": {
+            "status": true,
+            "weather": true,
+            "align": "center"
+          },
+          "appearance": {
+            "style": "cards"
+          }
         }
       ]
     },
