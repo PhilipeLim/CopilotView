@@ -66,6 +66,7 @@ the `html` widgets point to the files in this folder.
    agent (`/api/pair/start` + `phonebox://pair?...` intent). The tablet (Tab A9+) still runs an older fork APK. The test
    agent (port 18765) runs a build from before the latest upstream merges: rebuild it too.
 2. ~~Weather city~~ done: it follows the computer's location now (see *Automatic location*).
+0. **State at 2026-12-07**: the agent now runs as a published exe (`E:\ProjetosCode\CopilotView-dev\app\PhoneBoxAgent.exe`), started from the Desktop shortcut **CopilotView** (firewall rule *CopilotView agent* installed). The user does NOT want it to start with Windows (uses CopilotView only sometimes). The phone (Galaxy A54) has the automatic network search on and reconnects by itself. After changing agent code, publish again (see *Install on Windows*) with the agent stopped. The APK built with the auto-search default ON is not installed on the A54 (not needed there; install it on the tablet / J7). Claude page: Claude quotas only, clock in card style (done).
 0. **Photos for the lock page** (2026-12-03): the folder `E:\ProjetosCode\CopilotView-dev\wallpapers` has 20 pictures (8 Bing,
    12 Wikimedia Commons; Commons answered 429 after 12). Run `get-bing-wallpapers.ps1 -Folder ... -Commons 50` again later
    to reach up to 200. Open choice: how to refresh daily (by hand / a Windows task the user sets up / an agent downloader;
